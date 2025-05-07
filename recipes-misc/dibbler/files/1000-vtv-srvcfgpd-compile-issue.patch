@@ -1,0 +1,18 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Mon Apr 14 14:29:23 2025 +0530
+Subject: [meta-cmf-ipq] OFW Enablement
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/SrvCfgMgr/SrvCfgPD.cpp
+===================================================================
+--- git.orig/SrvCfgMgr/SrvCfgPD.cpp
++++ git/SrvCfgMgr/SrvCfgPD.cpp
+@@ -92,7 +92,7 @@ unsigned long TSrvCfgPD::getPD_Length()
+ 
+ void TSrvCfgPD::CreatePDList(char* addrL, int delta, int bit_boundary)
+ {
+-    unsigned long long  sub_prefix, tmp_prefix;
++    uint64_t  sub_prefix, tmp_prefix;
+     char prefix[sizeof(struct in6_addr)];
+     unsigned char buf[sizeof(struct in6_addr)];
+     int numPrefixes = 1 << bit_boundary;
