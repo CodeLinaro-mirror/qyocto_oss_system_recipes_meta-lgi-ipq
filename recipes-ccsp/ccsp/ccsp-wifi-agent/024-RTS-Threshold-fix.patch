@@ -1,0 +1,20 @@
+From: rmariyap <rmariyap@qti.qualcomm.com>
+Date: Fri Dec 29 13:19:57 2023 +0530
+Subject: [recipes-ccsp] Fix for RTS Threshold
+Signed-off-by: rmariyap <rmariyap@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index e81eb0b..04b69f9 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -4574,6 +4574,10 @@ Radio_SetParamUlongValue
+ 
+     if (strcmp(ParamName, "X_CISCO_COM_RTSThreshold") == 0)
+     {
++       if (uValue > 2347 || uValue < 0)
++       {
++               return FALSE;
++       }
+ #ifdef WIFI_HAL_VERSION_3
+         if (wifiRadioOperParam->rtsThreshold == uValue)
+ #else //WIFI_HAL_VERSION_3

@@ -1,0 +1,37 @@
+From: gokulraj <gokulraj@qti.qualcomm.com>
+Date: Thu Jul 11 12:56:57 2024 +0530
+Subject: Reason for change: Able to set beacon interval above 3500, so changing the limits.
+Signed-off-by: gokulraj <gokulraj@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 04b69f9..e7bb52f 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -5537,7 +5537,11 @@ Radio_Validate
+         }
+     }    
+ 
++#ifndef _PLATFORM_IPQ_
+     if( pWifiRadioFull->Cfg.BeaconInterval > 65535 )
++#else
++    if( pWifiRadioFull->Cfg.BeaconInterval > 3500 ||  pWifiRadioOperParam->beaconInterval < 100)
++#endif
+     {
+          CcspTraceWarning(("********Radio Validate:Failed BeaconInterval\n"));
+          rc = strcpy_s(pReturnParamName, *puLength, "BeaconInterval");
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 2c5700f..9ab4917 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -28060,7 +28060,11 @@ ANSC_STATUS wifiRadioOperParamValidation(UINT radioIndex, wifi_radio_operationPa
+     ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s for RadioIndex : %d\n", __FUNCTION__, radioIndex);
+ 
+     /*BeaconInterval*/
++#ifndef _PLATFORM_IPQ_
+     if (pWifiRadioOperParam->beaconInterval > 65535)
++#else
++    if( pWifiRadioOperParam->beaconInterval > 3500 || pWifiRadioOperParam->beaconInterval < 100)
++#endif
+     {
+         CcspWifiTrace(("RDK_LOG_ERROR, %s Failed for  BeaconInterval : %d for RadioIndex %d\n", __FUNCTION__, pWifiRadioOperParam->beaconInterval, radioIndex));
+         return ANSC_STATUS_FAILURE;

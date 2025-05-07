@@ -1,0 +1,104 @@
+From: Krishna Kumar A <krisa@qti.qualcomm.com>
+Date: Thu Jun 15 12:48:37 2023 +0530
+Subject: Fix for TransmitPowerSupported
+Signed-off-by: Krishna Kumar A <krisa@qti.qualcomm.com>
+
+diff --git a/config-atom/TR181-WiFi-USGv2.XML b/config-atom/TR181-WiFi-USGv2.XML
+index 58278fb..216fdf7 100644
+--- a/config-atom/TR181-WiFi-USGv2.XML
++++ b/config-atom/TR181-WiFi-USGv2.XML
+@@ -2360,7 +2360,12 @@ INSTMSMT_PH2 -->
+                             <syntax>string</syntax>
+                             <writable>true</writable>
+                         </parameter>
+-
++			<parameter>
++                              <name>BridgingHostapd</name>
++                              <type>string(256)</type>
++			      <syntax>string</syntax>
++			       <writable>true</writable>
++                      </parameter>
+                        <parameter>
+                             <name>SSIDAdvertisementEnabled</name>
+                             <type>boolean</type>
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 421c7bc..67a6ca1 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -118,6 +118,7 @@ static ULONG last_tick;
+ extern void* g_pDslhDmlAgent;
+ extern int gChannelSwitchingCount;
+ extern BOOL isWifiApplyLibHostapRunning;
++extern vlan_ipc_reload;
+ 
+ #ifdef _COSA_BCM_ARM_
+ #define LGI_SUBNET3_INSTANCE   "6"
+@@ -11632,6 +11633,7 @@ AccessPoint_SetParamStringValue
+     errno_t                         rc           =  -1;
+     int                             ind          =  -1;
+ 
++    CcspTraceInfo(("RDK_LOG_ERROR, %s %s:%d\n Input str pString %s ",__FILE__, __FUNCTION__,__LINE__,pString));
+ #ifdef WIFI_HAL_VERSION_3
+         UINT beaconIndex = 0;
+         ULONG apIndex = pWifiAp->AP.Cfg.InstanceNumber;
+@@ -11714,6 +11716,18 @@ AccessPoint_SetParamStringValue
+ 	    wifi_kickApAssociatedDevice(apIndex-1 , pString);
+ 	    return TRUE;
+     }
++    rc = strcmp_s("BridgingHostapd", strlen("BridgingHostapd"), ParamName, &ind);
++    ERR_CHK(rc);
++   if((rc == EOK) && (!ind))
++    {
++          ULONG  apIndex = pWifiAp->AP.Cfg.InstanceNumber;
++          CcspTraceInfo(("parameter '%s' vlaues passed to hal apIndex-1 %d , pString %s\n", ParamName,apIndex-1,pString));
++	  vlan_ipc_reload =1;
++          wifi_setApBridgeInfo(apIndex-1 , pString,NULL,NULL);
++	  vlan_ipc_reload =0;
++          return TRUE;
++    }
++
+     rc = strcmp_s("X_RDKCENTRAL-COM_BeaconRate", strlen("X_RDKCENTRAL-COM_BeaconRate"), ParamName, &ind);
+     ERR_CHK(rc);
+     if((rc == EOK) && (!ind))
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 35fda79..5390f00 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -575,6 +575,8 @@ static void get_uptime(int *uptime)
+     sysinfo( &info );
+     *uptime= info.uptime;
+ }
++
++extern vlan_ipc_reload;
+ ANSC_STATUS
+ CosaLoadBridgeInf()
+ {
+@@ -619,7 +621,14 @@ CosaLoadBridgeInf()
+ 				       else if (strstr(port_name, "ath"))
+                                        {
+                                                vlan_hal_addInterface(brg_name,port_name,port_pvid);
+-                                               ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(port_name);
++					       int apindex;
++					       char *ind = ((char *)(port_name))+3;
++					       apindex = atoi(ind);
++					       vlan_ipc_reload = 1;
++					       wifi_setApBridgeInfo(apindex,brg_name,NULL,NULL);
++					       vlan_ipc_reload = 0;
++					       CcspWifiTrace(("RDK_LOG_WARN, %s Reload of HAL interfaces  apind %d brg %s \n",__FUNCTION__,apindex,brg_name));
++					       ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(port_name);
+                                                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(port_pvid);
+                                                continue;
+                                        }
+@@ -19631,6 +19640,12 @@ ANSC_STATUS CosaDmlWiFi_setCreateVAP(PCOSA_DML_WIFI_CREATE_VAP_CFG pCfg)
+ 			CcspTraceInfo(("\n%s : wifi_additionalVapInfoMap Failed\n", __func__));
+ 			return ANSC_STATUS_FAILURE;
+ 		}
++		ret = qca_setAdditionalVAP_RadioParam(apIndex);
++		if(ret == RETURN_ERR)
++		{
++			CcspTraceInfo(("\n%s : qca_setAdditionalVAP_RadioParam Failed\n", __func__));
++			return ANSC_STATUS_FAILURE;
++		}
+ 		radioIndex = vapInfo->radio_index;
+ 		vapArrayIndex = getVapArrayIndex(apIndex, radioIndex);
+ 		memcpy(&gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex], vapInfo, sizeof(wifi_vap_info_t));

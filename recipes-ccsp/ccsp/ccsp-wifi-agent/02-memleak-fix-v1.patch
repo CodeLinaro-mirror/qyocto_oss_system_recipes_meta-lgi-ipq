@@ -1,0 +1,210 @@
+From: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+Date: Tue Nov 8 16:33:06 2022 +0530
+Subject: [recipes-ccsp] Wifi Memory Leak Patch
+Signed-off-by: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+
+diff --git a/source/TR-181/lib/common/os_exec.c b/source/TR-181/lib/common/os_exec.c
+index 165ddaa..f991290 100644
+--- a/source/TR-181/lib/common/os_exec.c
++++ b/source/TR-181/lib/common/os_exec.c
+@@ -159,6 +159,7 @@ error:
+     }
+     LOG_SEVERITY(errlevel, "exit=%d err=%d(%s) '%s'", xcode, errno, strerror(errno), command);
+     if (buf) free(buf);
++    if (fp) free(fp);
+     return false;
+ }
+ 
+diff --git a/source/TR-181/lib/common/scheduler.c b/source/TR-181/lib/common/scheduler.c
+index c1ba363..e4f289a 100644
+--- a/source/TR-181/lib/common/scheduler.c
++++ b/source/TR-181/lib/common/scheduler.c
+@@ -62,6 +62,7 @@ struct scheduler * scheduler_init(void)
+         sched->timer_list = queue_create();
+         if (sched->timer_list == NULL) {
+             queue_destroy(sched->timer_list);
++            free(sched->high_priority_timer_list);
+             free(sched);
+             pthread_mutex_destroy(&sched->lock);
+             return NULL;
+diff --git a/source/TR-181/lib/osa/os_socket.c b/source/TR-181/lib/osa/os_socket.c
+index 175f601..f34fc33 100644
+--- a/source/TR-181/lib/osa/os_socket.c
++++ b/source/TR-181/lib/osa/os_socket.c
+@@ -97,6 +97,7 @@ int32_t server_socket_create(os_sock_type sock_type,
+     if (inet_pton(AF_INET, listen_addr, &server_addr.sin_addr.s_addr) != 1)
+     {
+         LOG(ERR, "Server socket inet_pton() failed::error=%s", strerror(errno));
++        close(sock_fd);
+         return -1;
+     }
+ 
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 0b94e1b..6595f8b 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -21749,6 +21749,8 @@ MacFiltTab_AddEntry
+     rc = sprintf_s(pMacFilt->Alias, sizeof(pMacFilt->Alias), "MacFilterTable%lu", pWiFiAP->ulMacFilterNextInsNum);
+     if(rc < EOK)
+     {
++		AnscFreeMemory( pMacFilt);
++		pMacFilt = NULL;
+         ERR_CHK(rc);
+         return NULL;
+     }
+diff --git a/source/TR-181/ml/cosa_wifi_internal.c b/source/TR-181/ml/cosa_wifi_internal.c
+index 5d53ba5..952fcf9 100755
+--- a/source/TR-181/ml/cosa_wifi_internal.c
++++ b/source/TR-181/ml/cosa_wifi_internal.c
+@@ -1064,6 +1064,7 @@ CosaWifiInitialize
+ 		{
+ 			AnscFreeMemory(pWifiBandSteering);
+                         CcspTraceWarning(("CosaWifiInitialize - pBSSettings failed\n"));
++			AnscFreeMemory(pMacFiltLinkObj);
+ 			return ANSC_STATUS_RESOURCES;
+ 		}
+ 
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 5cc3c54..b8a7e94 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -6235,6 +6235,7 @@ PCOSA_DML_WIFI_AP_CFG       pCfg
+             rc = strcpy_s(pcfg->beacon_rate_ctl, sizeof(pcfg->beacon_rate_ctl), pCfg->BeaconRate);
+ 	    if (rc != 0) {
+             ERR_CHK(rc);
++            free(pcfg);
+             return ANSC_STATUS_FAILURE;
+         }
+         }
+@@ -6886,6 +6887,7 @@ CosaDmlWiFi_SetApMFPConfigValue ( ULONG vAPIndex, char *pMFPConfig )
+             rc = strcpy_s(pcfg->mfp_config, sizeof(pcfg->mfp_config), pMFPConfig);
+ 	    if (rc != 0) {
+                 ERR_CHK(rc);
++                free(pcfg);
+                 return  ANSC_STATUS_FAILURE;
+             }
+             if (wifi_ovsdb_update_table_entry(vap_names[vAPIndex],"vap_name",OCLM_STR,&table_Wifi_VAP_Config,pcfg,filter_vaps) <= 0) {
+@@ -7446,6 +7448,8 @@ CosaDmlWiFiGetBridgePsmData
+                                 {
+                                     AnscFreeMemory(pBridge);
+                                 }
++                                free(pBridge);
++                                pBridge = NULL;
+                                 return ANSC_STATUS_FAILURE;
+                             }
+ 
+@@ -11931,6 +11935,7 @@ static int readRemoteIP (char *sIP, int size, char *sName)
+                 rc = strcpy_s(sIP, (unsigned)size, urlPtr);
+ 		if (rc != 0) {
+                     ERR_CHK(rc);
++                    fclose(fp1);
+                     return -1;
+                 }
+               ret=0;
+@@ -24365,6 +24370,7 @@ int init_client_socket(int *client_fd){
+ 	rc = strcpy_s(serv_addr.sun_path,sizeof(serv_addr.sun_path), WIFI_SERVER_FILE_NAME);
+ 	if (rc != 0) {
+             ERR_CHK(rc);
++            close(sockfd);
+             return -1;
+         }
+ #endif
+@@ -25170,12 +25176,14 @@ void *Wifi_Hosts_Sync_Func(void *pt, int index, wifi_associated_dev_t *associate
+ 
+                 rc = strcpy_s((char*)hosts.host[0].phyAddr,sizeof(hosts.host[0].phyAddr),rec_mac_id);
+ 		if (rc != 0) {
++                    AnscFreeMemory(assoc_devices);
+                     ERR_CHK(rc);
+                     return NULL;
+                 }
+                 rc = strcpy_s((char*)hosts.host[0].ssid,sizeof(hosts.host[0].ssid),ssid);
+ 		if (rc != 0) {
+                     ERR_CHK(rc);
++                    AnscFreeMemory(assoc_devices);
+                     return NULL;
+                 }
+                 hosts.host[0].RSSI = associated_dev->cli_SignalStrength;
+@@ -25387,11 +25395,13 @@ void *Wifi_Hosts_Sync_Func(void *pt, int index, wifi_associated_dev_t *associate
+ 				mac_id[17] = '\0';
+ 				rc = strcpy_s((char*)hosts.host[hosts.count].AssociatedDevice, sizeof(hosts.host[hosts.count].AssociatedDevice),assoc_device);
+               		        if (rc != 0) {
++                                    AnscFreeMemory(assoc_devices);
+                                     ERR_CHK(rc);
+                                     return NULL;
+                                 }
+ 				rc = strcpy_s((char*)hosts.host[hosts.count].phyAddr, sizeof(hosts.host[hosts.count].phyAddr), mac_id);
+               		        if (rc != 0) {
++                                    AnscFreeMemory(assoc_devices);
+                                     ERR_CHK(rc);
+                                     return NULL;
+                                 }
+diff --git a/source/TR-181/sbapi/cosa_wifi_passpoint.c b/source/TR-181/sbapi/cosa_wifi_passpoint.c
+index 2bea25b..b9f845d 100644
+--- a/source/TR-181/sbapi/cosa_wifi_passpoint.c
++++ b/source/TR-181/sbapi/cosa_wifi_passpoint.c
+@@ -184,7 +184,8 @@ static long readFileToBuffer(const char *fileName, char **buffer)
+        fclose(infile);
+        return 0;
+     }
+-    fclose(infile);
++    if(infile != NULL)
++       fclose(infile);
+ 
+     return numbytes;
+ }
+diff --git a/source/TR-181/sbapi/pack_file.c b/source/TR-181/sbapi/pack_file.c
+index d6bf1c6..c795a00 100644
+--- a/source/TR-181/sbapi/pack_file.c
++++ b/source/TR-181/sbapi/pack_file.c
+@@ -81,6 +81,7 @@ struct pack_hdr *pack_files(char *files[], uint32_t nfile)
+         if (fstat(fileno(fp), &buf) != 0) {
+             fprintf(stderr, "%s: fstat() error\n", __FUNCTION__);
+             free(pkthdr);
++            fclose(fp);
+             return NULL;
+         }
+         filhdr->size = buf.st_size;
+@@ -88,6 +89,7 @@ struct pack_hdr *pack_files(char *files[], uint32_t nfile)
+ 
+         if ((pkthdr = realloc(pkthdr, pkthdr->totsize)) == NULL) {
+             fprintf(stderr, "%s: no memory\n", __FUNCTION__);
++            fclose(fp);
+             return NULL;
+         }
+ 
+diff --git a/source/TR-181/sbapi/wifi_ovsdb.c b/source/TR-181/sbapi/wifi_ovsdb.c
+index b196d39..925de59 100644
+--- a/source/TR-181/sbapi/wifi_ovsdb.c
++++ b/source/TR-181/sbapi/wifi_ovsdb.c
+@@ -533,9 +533,11 @@ int get_ovsdb_interworking_config(char *vap_name, wifi_InterworkingElement_t *in
+     interworking->esr = pcfg->esr;
+     interworking->uesa = pcfg->uesa;
+     interworking->hessOptionPresent = pcfg->hess_option_present;
+-    strncpy(interworking->hessid, pcfg->hessid, sizeof(interworking->hessid)-1);
++    strlcpy(interworking->hessid, pcfg->hessid, sizeof(interworking->hessid)-1);
+     interworking->venueGroup = pcfg->venue_group;
+     interworking->venueType = pcfg->venue_type;
++    
++    free(pcfg);
+     return 0;
+ }
+ void print_ovsdb_interworking_config ()
+@@ -726,6 +728,8 @@ int get_ovsdb_gas_config(UINT advertisement_id, wifi_GASConfiguration_t *gas_inf
+     gas_info->ComeBackDelay = pcfg->comeback_delay;
+     gas_info->ResponseBufferingTime = pcfg->response_buffering_time;
+     gas_info->QueryResponseLengthLimit = pcfg->query_responselength_limit;
++    
++    free(pcfg);
+     return 0;
+ }
+ 
+@@ -1422,7 +1426,8 @@ int wifi_db_get_harvester_config(PCOSA_DML_WIFI_HARVESTER pHarvester)
+     pHarvester->uActiveMsmtPktSize = gcfg->wifi_active_msmt_pktsize;
+     pHarvester->uActiveMsmtNumberOfSamples = gcfg->wifi_active_msmt_num_samples;
+     pHarvester->bINSTClientEnabled = gcfg->inst_wifi_client_enabled;
+-  
++ 
++    free(gcfg);
+     return RETURN_OK;
+ }
+ 

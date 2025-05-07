@@ -1,0 +1,142 @@
+From: Krishna Kumar A <krisa@qti.qualcomm.com>
+Date: Sun Mar 19 21:50:28 2023 +0530
+Subject: SAE CHANGES FOR CCSP_WIFI_AGENT
+Signed-off-by: Krishna Kumar A <krisa@qti.qualcomm.com>
+
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -218,6 +218,9 @@ static void set_status(dpp_cmd cmd)
+ }
+ #endif // !defined(_HUB4_PRODUCT_REQ_)
+ 
++#ifdef WIFI_HAL_VERSION_3
++	extern int is_hal_sae;
++#endif
+ static ANSC_STATUS
+ GetInsNumsByWEPKey64(PCOSA_DML_WEPKEY_64BIT pWEPKey, ULONG *apIns, ULONG *wepKeyIdx)
+ {
+@@ -1469,7 +1472,7 @@ WiFi_SetParamStringValue
+ 			printf(" \n Notification : MAC = %s \n", p_new_val);
+ 			printf(" \n Notification : Status = %s \n", p_old_val);
+ 
+-#endif
++	#endif
+ 			return TRUE;
+ 		}	 
+ 
+@@ -13126,6 +13129,7 @@ Security_GetParamStringValue
+ 	}
+ #ifdef WIFI_HAL_VERSION_3
+         char tempPassphrase[64] = {0};
++	is_hal_sae = 2;//2=wpa_passphrase, 1=sae passphrase
+ 
+         if ((wifi_getApSecurityKeyPassphrase(apIndex, tempPassphrase) == 0))
+         {
+@@ -13193,6 +13197,22 @@ Security_GetParamStringValue
+     if (strcmp(ParamName, "SAEPassphrase") == 0)
+     {
+ #ifdef WIFI_HAL_VERSION_3
++	char tempPassphrase[64] = {0};
++	is_hal_sae = 1;//sae passphrase 
++	if ((wifi_getApSecurityKeyPassphrase(apIndex, tempPassphrase) == 0))
++	{
++	snprintf((char *)pWifiApSec->Cfg.SAEPassphrase, sizeof(pWifiApSec->Cfg.SAEPassphrase), "%s", tempPassphrase);
++	if (!pWifiApSec->isSecChanged)
++	{
++	switch (vapInfo->u.bss_info.security.mode) {
++	case wifi_security_mode_wpa3_personal:
++	case wifi_security_mode_wpa3_transition:
++	default:
++	snprintf(vapInfo->u.bss_info.security.u.key.key, sizeof(vapInfo->u.bss_info.security.u.key.key), "%s", tempPassphrase);
++	break;
++	}
++	}
++	}
+         if (AnscSizeOfString(pWifiApSec->Cfg.SAEPassphrase) > 0)
+         {
+             if  ( AnscSizeOfString(pWifiApSec->Cfg.SAEPassphrase) < *pUlSize)
+@@ -13207,14 +13227,15 @@ Security_GetParamStringValue
+                 return 1;
+             }
+         }
++	pValue[0] = '\0';
++	return 0;
+ #else
+ 	    pValue[0] = '\0';
+ 	    return 0;
+ #endif
+     }
+     if (strcmp(ParamName, "RadiusSecret") == 0)
+-    {
+-        /* Radius Secret should always return empty string when read */
++    {	    /* Radius Secret should always return empty string when read */
+         pValue[0] = '\0';
+         return 0;
+     }
+@@ -14086,6 +14107,7 @@ Security_SetParamStringValue
+                     ERR_CHK(rc);
+                     return FALSE;
+                }
++		is_hal_sae = 2;
+                 pWifiApSec->isSecChanged = TRUE;
+ 
+ #if defined (FEATURE_SUPPORT_EASYMESH_CONTROLLER)
+@@ -14211,6 +14233,7 @@ Security_SetParamStringValue
+            ERR_CHK(rc);
+            return FALSE;
+         }
++	is_hal_sae = 1;
+         pWifiApSec->isSecChanged = TRUE;
+ #endif
+         return TRUE;
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -4534,7 +4534,34 @@ CosaDmlWiFiGetRadioSetSecurityDataPsmDat
+             ERR_CHK(rc);
+             return ANSC_STATUS_FAILURE;
+         }
+-    } else
++    }
++     else if (modeEnabled == COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition)
++    {
++        rc = strcpy_s(securityType,sizeof(securityType),"11i");
++        if (rc != 0) {
++            ERR_CHK(rc);
++            return ANSC_STATUS_FAILURE;
++        }
++        rc = strcpy_s(authMode,sizeof(authMode),"SAETAuthentication");
++        if (rc != 0) {
++            ERR_CHK(rc);
++            return ANSC_STATUS_FAILURE;
++        }
++    }
++    else if (modeEnabled == COSA_DML_WIFI_SECURITY_WPA3_Personal)
++    {
++        rc = strcpy_s(securityType,sizeof(securityType),"11i");
++        if (rc != 0) {
++            ERR_CHK(rc);
++            return ANSC_STATUS_FAILURE;
++        }
++        rc = strcpy_s(authMode,sizeof(authMode),"SAEAuthentication");
++        if (rc != 0) {
++            ERR_CHK(rc);
++            return ANSC_STATUS_FAILURE;
++        }
++    }
++    else
+     {
+         rc = strcpy_s(securityType,sizeof(securityType),"None");
+ 	if (rc != 0) {
+@@ -27676,7 +27703,7 @@ ANSC_STATUS wifiRadioVapInfoValidation(U
+     }
+ 
+     if ((wifiRadioOperParam->band == WIFI_FREQUENCY_6_BAND) && ((pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_personal) &&
+-                (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_enterprise)))
++                (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_enterprise) && (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_transition)))
+     {
+         CcspWifiTrace(("RDK_LOG_ERROR, %s Input radioIndex = %d with 6G Band doesnot support non WPA3 Mode: %d\n", __FUNCTION__, pWifiVapInfo->radio_index, pWifiVapInfo->u.bss_info.security.mode));
+         return ANSC_STATUS_FAILURE;

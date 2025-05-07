@@ -1,0 +1,99 @@
+From: Sritaaman C <sriraama@qti.qualcomm.com>
+Date: Thu Mar 16 01:04:39 2023 +0530
+Subject: 	Support for DPP Feature in ccsp wifi agent
+Signed-off-by: Sritaaman C <sriraama@qti.qualcomm.com>
+
+Index: git/config-atom/TR181-WiFi-USGv2.XML
+===================================================================
+--- git.orig/config-atom/TR181-WiFi-USGv2.XML
++++ git/config-atom/TR181-WiFi-USGv2.XML
+@@ -2745,7 +2745,19 @@ INSTMSMT_PH2 -->
+                                 <parameter>
+                                     <name>ModesSupported</name>
+                                     <type>string</type>
++                                   <syntax>string</syntax>
++				</parameter>
++				<parameter>
++                                    <name>DppEnable</name>
++                                    <type>boolean</type>
++				    <syntax>bool</syntax>
++				    <writable>true</writable>
++			         </parameter>
++                                <parameter>
++                                    <name>EnrolleeBootstrapUri</name>
++                                    <type>string(512)</type>
+                                     <syntax>string</syntax>
++                                    <writable>true</writable>
+                                 </parameter>
+                                 <parameter>
+                                     <name>ModeEnabled</name>
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -12341,6 +12341,14 @@ Security_GetParamBoolValue
+         return TRUE;
+     }
+ 
++	if (strcmp(ParamName, "DppEnable") == 0)
++	{
++	    ULONG apIndex = pWifiAp->AP.Cfg.InstanceNumber - 1;
++	    BOOL is_dpp_enable = FALSE;
++	    qca_is_dpp_enabled(apIndex, &is_dpp_enable);
++	    *pBool = is_dpp_enable;
++	    return TRUE;
++	}
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return FALSE;
+ }
+@@ -13443,6 +13451,29 @@ Security_SetParamBoolValue
+ 		return TRUE;		
+     }
+ 
++    if (strcmp(ParamName, "DppEnable") == 0)
++    {
++            int ret = 0;
++
++           if ((bValue == TRUE))
++           {
++                   ret = qca_dpp_enable(apIndex);
++                   if ( ret != 0)
++                   {
++                           CcspTraceError(("%s: Error in Dpp Enable\n",__func__));
++                           return FALSE;
++                   }
++                   return TRUE;
++           }
++            ret = qca_dpp_disable(apIndex);
++            if ( ret != 0)
++            {
++                    CcspTraceError(("%s: Error in Dpp Disable\n",__func__));
++                    return FALSE;
++            }
++
++            return TRUE;
++    }
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return FALSE;
+ }
+@@ -14618,6 +14649,20 @@ Security_SetParamStringValue
+         return TRUE;
+     }
+ 
++    rc = strcmp_s("EnrolleeBootstrapUri", strlen("EnrolleeBootstrapUri"), ParamName, &ind);
++    ERR_CHK(rc);
++    if((rc == EOK) && (!ind))
++    {
++       int ret = 0; CcspTraceInfo(("%s:pString value is %s\n",__func__,pString));
++       ret = qca_dpp_bootstrap(apIndex,pString);
++       if ( ret != 0)
++       {
++             CcspTraceError(("%s: Error in Dpp Config \n",__func__));
++             return FALSE;
++       }
++	return TRUE;
++    }
++
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return FALSE;
+ }

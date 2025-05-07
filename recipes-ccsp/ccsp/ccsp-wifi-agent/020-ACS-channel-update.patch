@@ -1,0 +1,17 @@
+From: Sriraaman C <sriraama@qti.qualcomm.com>
+Date: Fri Oct 27 12:36:59 2023 +0530
+Subject: [recipes-ccsp] In ACS Default channel was unable to change was fixed.
+Signed-off-by: Sriraaman C <sriraama@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 037a1ff..1ada95a 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -4377,6 +4377,7 @@ Radio_SetParamUlongValue
+     if (strcmp(ParamName, "Channel") == 0)
+     {
+ #ifdef WIFI_HAL_VERSION_3
++        wifi_getRadioChannel(pWifiRadio->Radio.Cfg.InstanceNumber - 1, &wifiRadioOperParam->channel);
+         if (wifiRadioOperParam->channel == uValue)
+         {
+             if(wifiRadioOperParam->autoChannelEnabled) {

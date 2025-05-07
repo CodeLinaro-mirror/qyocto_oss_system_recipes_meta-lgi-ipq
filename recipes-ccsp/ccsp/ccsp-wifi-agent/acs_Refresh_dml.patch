@@ -1,0 +1,18 @@
+From: rajka <rajka@qti.qualcomm.com>
+Date: Mon Jul 17 18:05:32 2023 +0530
+Subject: auto_channel_refresh_period
+Signed-off-by: rajka <rajka@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 67a6ca1..d6b796f 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -4448,6 +4448,8 @@ Radio_SetParamUlongValue
+             return  TRUE;
+         }
+         
++	wifiRadioOperParam->autoChannelRefreshPeriodEnable = uValue;
++	pWifiRadioFull->Cfg.isRadioConfigChanged = TRUE;
+         /* save update to backup */
+         pWifiRadioFull->Cfg.AutoChannelRefreshPeriod = uValue;
+         pWifiRadio->bRadioChanged = TRUE;

@@ -1,0 +1,109 @@
+From: Madumithra Gobalakrishnan <mgobalak@qti.qualcomm.com>
+Date: Tue Mar 14 17:54:12 2023 +0530
+Subject: DFSEnable_CcspWiFiAgent_Fix
+Signed-off-by: Madumithra Gobalakrishnan <mgobalak@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 425975e..eae49c9 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -4714,6 +4714,7 @@ Radio_SetParamUlongValue
+         ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s beaconInterval : %d\n", __FUNCTION__, wifiRadioOperParam->beaconInterval);
+ #else
+         /* save update to backup */
++       wifiRadioOperParam->beaconInterval = uValue;
+         pWifiRadioFull->Cfg.BeaconInterval = uValue;
+ 	CosaDmlWiFi_setRadioBeaconPeriod((pWifiRadio->Radio.Cfg.InstanceNumber - 1),uValue);
+ #endif
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index af11278..f718a84 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -13474,6 +13474,11 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+ 	    pStoredCfg->X_CISCO_COM_AutoBlockAck = pCfg->X_CISCO_COM_AutoBlockAck;
+     }
+     
++    if (pCfg->X_COMCAST_COM_DFSEnable != pStoredCfg->X_COMCAST_COM_DFSEnable) {
++	    wifi_setRadioDfsEnable(radioIndex, pCfg->X_COMCAST_COM_DFSEnable);
++	    pStoredCfg->X_COMCAST_COM_DFSEnable = pCfg->X_COMCAST_COM_DFSEnable;
++    }
++ 
+     if (pCfg->X_CISCO_COM_STBCEnable != pStoredCfg->X_CISCO_COM_STBCEnable) {
+ 	    wifi_setRadioSTBCEnable(radioIndex, pCfg->X_CISCO_COM_STBCEnable);
+ 	    memset(recName, '\0', sizeof(recName));
+@@ -15805,6 +15810,7 @@ CosaDmlWiFiRadioGetCfg
+     BOOL isBandFound = FALSE;
+     void* pCfgAutoChannelRefreshPeriod = NULL;
+     void* pCfgMCS                      = NULL;
++    rdk_wifi_vap_map_t *rdkWifiVap = NULL;
+ 
+     if (isRadioInitCfg == FALSE)
+     {
+@@ -15838,6 +15844,13 @@ CosaDmlWiFiRadioGetCfg
+         return ANSC_STATUS_FAILURE;
+     }
+ 
++    rdkWifiVap = getRdkWifiVap(wlanIndex);
++    if (rdkWifiVap == NULL)
++    {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s Input radioIndex = %d not found for rdkWifiVap\n", __FUNCTION__, wlanIndex));
++        return ANSC_STATUS_FAILURE;
++    }
++
+    //Compare the Band from capability and operation
+     for (bandArrIndex = 0; bandArrIndex < wifiRadioCap->numSupportedFreqBand; bandArrIndex++)
+     {
+@@ -15922,6 +15935,18 @@ CosaDmlWiFiRadioGetCfg
+     wifi_getRadioDfsSupport(wlanIndex,&pCfg->X_COMCAST_COM_DFSSupport);
+     wifi_getRadioDfsEnable(wlanIndex, &pCfg->X_COMCAST_COM_DFSEnable);
+     CosaDmlWiFiGetRadioPsmData(pCfg);
++    for (int vapCount = 0; vapCount < rdkWifiVap->num_vaps; vapCount++)
++    {
++           BOOL enabled = FALSE;
++           int athIndex = rdkWifiVap->vap_array[vapCount].vap_index;
++           CcspTraceInfo(("\n%s Pushing Radio Config changes %d %d\n",__FUNCTION__, athIndex, __LINE__));
++           wifi_getApEnable(athIndex, &enabled);
++
++           if (enabled == TRUE) {
++                           wifi_setRadioCtsProtectionEnable(athIndex, pCfg->CTSProtectionMode);
++                           wifi_setRadioObssCoexistenceEnable(athIndex, pCfg->ObssCoex);
++           }
++    }
+     pCfg->ApplySetting  = FALSE;
+     pCfg->ApplySettingSSID = 0;
+ 
+@@ -18860,6 +18885,10 @@ wifiDbgPrintf("%s pSsid = %s\n",__FUNCTION__, pSsid);
+ #endif
+ #if defined(FEATURE_SUPPORT_EASYMESH_CONTROLLER)
+     pEntry->Info.ModesSupported &= (COSA_DML_WIFI_SECURITY_None                     |
++                                    COSA_DML_WIFI_SECURITY_WPA_Personal             |
++                                    COSA_DML_WIFI_SECURITY_WPA_Enterprise           |
++                                    COSA_DML_WIFI_SECURITY_WPA2_Enterprise          |
++                                    COSA_DML_WIFI_SECURITY_WPA_WPA2_Enterprise      |
+                                     COSA_DML_WIFI_SECURITY_WPA2_Personal            |
+                                     COSA_DML_WIFI_SECURITY_WPA_WPA2_Personal        |
+                                     COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition |
+@@ -27569,8 +27598,8 @@ ANSC_STATUS wifiRadioVapInfoValidation(UINT vapIndex, wifi_vap_info_t *pWifiVapI
+             break;
+     case wifi_security_mode_wpa_enterprise:
+     case wifi_security_mode_wpa_personal:
+-        CcspWifiTrace(("RDK_LOG_ERROR, %s WPA is not allowed, Only mixed mode supported for vapIndex : %d\n", __FUNCTION__, vapIndex));
+-        return ANSC_STATUS_FAILURE;
++        //CcspWifiTrace(("RDK_LOG_ERROR, %s WPA is not allowed, Only mixed mode supported for vapIndex : %d\n", __FUNCTION__, vapIndex));
++        //return ANSC_STATUS_FAILURE;
+         break;
+     case wifi_security_mode_wpa2_enterprise:
+     case wifi_security_mode_wpa_wpa2_enterprise:
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.h b/source/TR-181/sbapi/cosa_wifi_apis.h
+index b97957d..b1bafc8 100755
+--- a/source/TR-181/sbapi/cosa_wifi_apis.h
++++ b/source/TR-181/sbapi/cosa_wifi_apis.h
+@@ -465,7 +465,7 @@ _COSA_DML_WIFI_RADIO_CFG
+     BOOLEAN			    X_COMCAST_COM_RtsThresholdSupported;
+     char                            RegulatoryDomain[4];
+     char                            BasicDataTransmitRates[256];
+-    char                            SupportedDataTransmitRates[2048];
++    char                            SupportedDataTransmitRates[4096];
+     char                            OperationalDataTransmitRates[2048];
+     /* Below is Cisco Extensions */
+     COSA_DML_WIFI_BASICRATE         BasicRate;
