@@ -1,0 +1,30 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date:   Wed Jun 4 10:46:14 2025 +0530
+Subject: [meta-lgi-ipq] LGI PSM/system_defautls
+    Reason-for-Change:
+      1) Add LGI Specific
+    PSM and syscfg entries.
+      2) Removing log flooding because of IPv6
+    RA changes.
+      3) Removed the soft link between /etc/dibbler
+    and /tmp/dibbler since in OFW, /tmp/dibbler
+    is linked to /var/lib/dibbler.
+      4) Added Firmware type as OFW in the device.properties
+    which is used by SelfHeal scripts.
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/firewall/nfq_handler.c
+===================================================================
+--- git.orig/source/firewall/nfq_handler.c
++++ git/source/firewall/nfq_handler.c
+@@ -564,8 +564,8 @@ static int ra_lifetime_callback(struct n
+                 int cfg_lifetime = atoi(cfgbuf);
+                 int adv_lifetime = ntohs(ra->nd_ra_router_lifetime);
+                 if (adv_lifetime != cfg_lifetime) { //restart zebra
+-                    fprintf(stderr,"RA lifetime differs new_value: %d old_value: %d, restart zebra\n",
+-                        adv_lifetime, cfg_lifetime);
++                //  fprintf(stderr,"RA lifetime differs new_value: %d old_value: %d, restart zebra\n",
++                //      adv_lifetime, cfg_lifetime);
+                     v_secure_system("syscfg set ra_lifetime %d",adv_lifetime);
+                     v_secure_system("service_routed radv-restart");
+                 }

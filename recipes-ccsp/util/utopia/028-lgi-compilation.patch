@@ -1,0 +1,18 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date:   Tue May 13 16:11:31 2025 +0530
+Subject:[meta-lgi-ipq-internal] meta layer for OFW
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/service_multinet/service_multinet_main.c
+===================================================================
+--- git.orig/source/service_multinet/service_multinet_main.c
++++ git/source/service_multinet/service_multinet_main.c
+@@ -319,7 +319,7 @@ void multinet_log( char* fmt, ...)
+ 
+  int add_IOT_vlan(char* argv[], int argc)
+  {
+-#if defined(_COSA_INTEL_USG_ARM_) && !defined(INTEL_PUMA7) && !defined(_COSA_BCM_ARM_)
++#if defined(_COSA_INTEL_USG_ARM_) && !defined(INTEL_PUMA7) && !defined(_COSA_BCM_ARM_) && !defined(_COSA_QCA_ARM_)
+     addIOTVlan();
+ #endif
+  }

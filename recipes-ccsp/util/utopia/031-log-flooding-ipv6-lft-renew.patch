@@ -1,0 +1,28 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date:   Wed Jun 4 10:46:14 2025 +0530
+Subject: [meta-lgi-ipq] LGI PSM/system_defautls
+    Reason-for-Change:
+      1) Add LGI Specific
+    PSM and syscfg entries.
+      2) Removing log flooding because of IPv6
+    RA changes.
+      3) Removed the soft link between /etc/dibbler
+    and /tmp/dibbler since in OFW, /tmp/dibbler
+    is linked to /var/lib/dibbler.
+      4) Added Firmware type as OFW in the device.properties
+    which is used by SelfHeal scripts.
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/util/utils/util.c
+===================================================================
+--- git.orig/source/util/utils/util.c
++++ git/source/util/utils/util.c
+@@ -68,7 +68,7 @@ int vsystem(const char *fmt, ...)
+     if (n < 0 || n >= sizeof(cmd))
+         return -1;
+ 
+-    fprintf(stderr, "%s: %s\n", __FUNCTION__, cmd);
++//  fprintf(stderr, "%s: %s\n", __FUNCTION__, cmd);
+     return system(cmd);
+ }
+ 

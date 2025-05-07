@@ -1,0 +1,27 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date:   Tue May 13 16:11:31 2025 +0530
+Subject:[meta-lgi-ipq-internal] meta layer for OFW
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/service_dhcp/dhcp_server_functions.c
+===================================================================
+--- git.orig/source/service_dhcp/dhcp_server_functions.c
++++ git/source/service_dhcp/dhcp_server_functions.c
+@@ -1923,7 +1923,7 @@ int prepare_dhcp_conf (char *input, void
+ 		}
+ 	}
+ 
+-#elif defined (_COSA_INTEL_USG_ARM_)
++#elif defined (_COSA_INTEL_USG_ARM_) && !defined(_COSA_QCA_ARM_)
+ 
+ 	fprintf(l_fLocal_Dhcp_ConfFile, "interface=l2sd0.112\n");
+ 	fprintf(l_fLocal_Dhcp_ConfFile, "dhcp-range=169.254.0.3,169.254.0.254,255.255.255.0,infinite\n");
+@@ -1945,7 +1945,7 @@ int prepare_dhcp_conf (char *input, void
+ 		fprintf(stderr, "DHCP_SERVER : [l2sd0.113] dhcp-option=l2sd0.113,6,%s\n", l_cWan_Dhcp_Dns);
+ 	}
+ 
+-#elif defined (INTEL_PUMA7) || (defined (_COSA_BCM_ARM_) && !defined(_CBR_PRODUCT_REQ_)) && !defined(MODEM_ONLY_SUPPORT) || defined(_COSA_QCA_ARM_) // ARRIS XB6 ATOM, TCXB6 
++#elif defined (INTEL_PUMA7) || (defined (_COSA_BCM_ARM_) && !defined(_CBR_PRODUCT_REQ_)) && !defined(MODEM_ONLY_SUPPORT) // ARRIS XB6 ATOM, TCXB6
+         fprintf(l_fLocal_Dhcp_ConfFile, "interface=ath12\n");
+         fprintf(l_fLocal_Dhcp_ConfFile, "dhcp-range=169.254.0.5,169.254.0.253,255.255.255.0,infinite\n"); 
+ 
