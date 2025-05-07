@@ -1,0 +1,18 @@
+From: Sriraaman C <sriraama@qti.qualcomm.com>
+Date: Thu Jul 6 18:38:17 2023 +0530
+Subject: [recipes-ccsp] WebUI crashes after changing default password is fixed
+Signed-off-by: Sriraaman C <sriraama@qti.qualcomm.com>
+
+diff --git a/source/jst_session.c b/source/jst_session.c
+index 2ebb966..8f0bd2c 100644
+--- a/source/jst_session.c
++++ b/source/jst_session.c
+@@ -99,7 +99,7 @@ static duk_ret_t session_start(duk_context *ctx)
+   if(cookie)
+   {
+     /*load session id from cookie*/
+-    const char* sesid;
++    const char* sesid = NULL;
+     const char* tmp = cookie;
+     while (tmp = strstr(tmp, "DUKSID="))
+     {

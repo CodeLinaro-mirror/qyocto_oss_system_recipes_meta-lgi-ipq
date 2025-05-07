@@ -1,0 +1,31 @@
+From: prasathr <prasathr@qti.qualcomm.com>
+Date: Mon Oct 3 13:17:44 2022 +0530
+Subject: [recipes-ccsp] Support for PPPoE changes
+Signed-off-by: prasathr <prasathr@qti.qualcomm.com>
+
+diff --git a/source/TR-181/middle_layer_src/pppmgr_dml.c b/source/TR-181/middle_layer_src/pppmgr_dml.c
+index 8703733..356b048 100644
+--- a/source/TR-181/middle_layer_src/pppmgr_dml.c
++++ b/source/TR-181/middle_layer_src/pppmgr_dml.c
+@@ -43,7 +43,7 @@
+ #define PPP_IF_SERVICE_NAME "atm0.0.0.38"
+ #define PPP_IF_NAME         "pppoa0"
+ #define WAN_IF_NAME         "wan0"
+-#define PPPoE_VLAN_IF_NAME  "vlan101"
++#define PPPoE_VLAN_IF_NAME  "erouter0"
+ 
+ extern char g_Subsystem[32];
+ extern ANSC_HANDLE bus_handle;
+diff --git a/source/TR-181/middle_layer_src/pppmgr_dml_ppp_apis.c b/source/TR-181/middle_layer_src/pppmgr_dml_ppp_apis.c
+index 3b2eccf..40f230d 100644
+--- a/source/TR-181/middle_layer_src/pppmgr_dml_ppp_apis.c
++++ b/source/TR-181/middle_layer_src/pppmgr_dml_ppp_apis.c
+@@ -39,7 +39,7 @@
+ #include <regex.h>
+ 
+ #define NET_STATS_FILE "/proc/net/dev"
+-#define PPPoE_VLAN_IF_NAME  "vlan101"
++#define PPPoE_VLAN_IF_NAME  "erouter0"
+ #define PPP_LCPEcho 30
+ #define PPP_LCPEchoRetry 3
+ 

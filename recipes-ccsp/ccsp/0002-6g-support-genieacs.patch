@@ -1,0 +1,263 @@
+From: Venkatesh Perumal <venkperu@qti.qualcomm.com>
+Date: Thu Apr 27 21:57:38 2023 +0530
+Subject: Added support for 6G and required data models
+Signed-off-by: Venkatesh Perumal <venkperu@qti.qualcomm.com>
+
+diff --git a/config/ccsp_tr069_pa_mapper_arm.xml b/config/ccsp_tr069_pa_mapper_arm.xml
+index fd0380d..c8b7a90 100644
+--- a/config/ccsp_tr069_pa_mapper_arm.xml
++++ b/config/ccsp_tr069_pa_mapper_arm.xml
+@@ -76,7 +76,15 @@
+             <Tr069InstNum>10105</Tr069InstNum> <CcspInstNum>10</CcspInstNum>
+             <Tr069InstNum>10106</Tr069InstNum> <CcspInstNum>12</CcspInstNum>
+             <Tr069InstNum>10107</Tr069InstNum> <CcspInstNum>14</CcspInstNum>
+-            <Tr069InstNum>10108</Tr069InstNum> <CcspInstNum>16</CcspInstNum>
++	    <Tr069InstNum>10108</Tr069InstNum> <CcspInstNum>16</CcspInstNum>
++            <Tr069InstNum>10201</Tr069InstNum> <CcspInstNum>17</CcspInstNum>
++            <Tr069InstNum>10202</Tr069InstNum> <CcspInstNum>18</CcspInstNum>
++            <Tr069InstNum>10203</Tr069InstNum> <CcspInstNum>19</CcspInstNum>
++            <Tr069InstNum>10204</Tr069InstNum> <CcspInstNum>20</CcspInstNum>
++            <Tr069InstNum>10205</Tr069InstNum> <CcspInstNum>21</CcspInstNum>
++            <Tr069InstNum>10206</Tr069InstNum> <CcspInstNum>22</CcspInstNum>
++            <Tr069InstNum>10207</Tr069InstNum> <CcspInstNum>23</CcspInstNum>
++            <Tr069InstNum>10208</Tr069InstNum> <CcspInstNum>24</CcspInstNum>
+         </InstanceMap1>
+         <InstanceMap2>
+             <DmlTable>Device.WiFi.AccessPoint</DmlTable>
+@@ -95,12 +103,21 @@
+             <Tr069InstNum>10105</Tr069InstNum> <CcspInstNum>10</CcspInstNum>
+             <Tr069InstNum>10106</Tr069InstNum> <CcspInstNum>12</CcspInstNum>
+             <Tr069InstNum>10107</Tr069InstNum> <CcspInstNum>14</CcspInstNum>
+-            <Tr069InstNum>10108</Tr069InstNum> <CcspInstNum>16</CcspInstNum>
++	    <Tr069InstNum>10108</Tr069InstNum> <CcspInstNum>16</CcspInstNum>
++            <Tr069InstNum>10201</Tr069InstNum> <CcspInstNum>17</CcspInstNum>
++            <Tr069InstNum>10202</Tr069InstNum> <CcspInstNum>18</CcspInstNum>
++            <Tr069InstNum>10203</Tr069InstNum> <CcspInstNum>19</CcspInstNum>
++            <Tr069InstNum>10204</Tr069InstNum> <CcspInstNum>20</CcspInstNum>
++            <Tr069InstNum>10205</Tr069InstNum> <CcspInstNum>21</CcspInstNum>
++            <Tr069InstNum>10206</Tr069InstNum> <CcspInstNum>22</CcspInstNum>
++            <Tr069InstNum>10207</Tr069InstNum> <CcspInstNum>23</CcspInstNum>
++            <Tr069InstNum>10208</Tr069InstNum> <CcspInstNum>24</CcspInstNum>
+         </InstanceMap2>
+         <InstanceMap3>
+             <DmlTable>Device.WiFi.Radio</DmlTable>
+             <Tr069InstNum>10000</Tr069InstNum> <CcspInstNum>1</CcspInstNum> 
+-            <Tr069InstNum>10100</Tr069InstNum> <CcspInstNum>2</CcspInstNum> 
++	    <Tr069InstNum>10100</Tr069InstNum> <CcspInstNum>2</CcspInstNum>
++	    <Tr069InstNum>10200</Tr069InstNum> <CcspInstNum>3</CcspInstNum>
+         </InstanceMap3>
+         <!-- Add by LGI start -->
+         <InstanceMap4>
+@@ -1418,7 +1435,16 @@
+         </Param>
+         <Param>
+             <Name>Device.WiFi.Radio.{i}.ChannelsInUse</Name>
++       </Param>
++       <Param>
++            <Name>Device.WiFi.Radio.{i}.TxChainmask</Name>
++        </Param>
++        <Param>
++            <Name>Device.WiFi.Radio.{i}.RxChainmask</Name>
+         </Param>
++        <Param>
++            <Name>Device.WiFi.Radio.{i}.BeaconRate</Name>
++       </Param>
+         <Param>
+             <Name>Device.WiFi.Radio.{i}.Channel</Name>
+         </Param>
+@@ -1767,6 +1793,9 @@
+         </Param>
+         <Param>
+             <Name>Device.WiFi.AccessPoint.{i}.SSIDReference</Name>
++       </Param>
++       <Param>
++            <Name>Device.WiFi.AccessPoint.{i}.Kickmac</Name>
+         </Param>
+         <Param>
+             <Name>Device.WiFi.AccessPoint.{i}.SSIDAdvertisementEnabled</Name>
+@@ -2307,10 +2336,16 @@
+             <Name>Device.WiFi.X_LGI-COM_ReservedSSIDNames</Name>
+         </Param>
+         <!-- Add by LGI end -->
+-        <Param>
+-            <Name>Device.PPP.InterfaceNumberOfEntries</Name>
+-        </Param>
+-        <Param>
++	<Param>
++	    <Name>Device.WiFi.CreateVAP.1.VAP_Id</Name>
++	</Param>
++	<Param>
++	    <Name>Device.WiFi.DeleteVAP.1.VAP_Id</Name>
++	</Param>
++	<Param>
++	    <Name>Device.PPP.InterfaceNumberOfEntries</Name>
++	</Param>
++	<Param>
+             <Name>Device.PPP.Interface.{i}.Enable</Name>
+         </Param>
+         <Param>
+@@ -4462,9 +4497,30 @@
+         <Param>
+             <Name>Device.X_CISCO_COM_DeviceControl.UserOpComponents</Name>
+         </Param>
+-        <Param>
+-            <Name>Device.X_CISCO_COM_DeviceControl.UserChangedParams</Name>
+-        </Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.UserChangedParams</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.Enable</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.Protocol</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.Upstream</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.Downstream</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.Name</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.McProxy_IPv6_brlan_IP</Name>
++	</Param>
++	<Param>
++	    <Name>Device.X_CISCO_COM_DeviceControl.IPQ_McProxy.{i}.ApplySettings</Name>
++	</Param>
+         <Param>
+             <Name>Device.X_CISCO_COM_DeviceControl.LanManagementEntryNumberOs</Name>
+         </Param>
+@@ -4939,14 +4995,17 @@
+         <Param>
+             <Name>Device.Bridging.Bridge.{i}.Port.{i}.Enable</Name>
+         </Param>
+-        <Param>
+-            <Name>Device.Bridging.Bridge.{i}.Port.{i}.Status</Name>
+-        </Param>
+-        <Param>
+-            <Name>Device.Bridging.Bridge.{i}.Port.{i}.Alias</Name>
+-        </Param>
+-        <Param>
+-            <Name>Device.Bridging.Bridge.{i}.Port.{i}.Name</Name>
++	<Param>
++	    <Name>Device.Bridging.Bridge.{i}.Port.{i}.Status</Name>
++	</Param>
++	<Param>
++	    <Name>Device.Bridging.Bridge.{i}.Port.{i}.Alias</Name>
++	</Param>
++	<Param>
++	    <Name>Device.Bridging.Bridge.{i}.Port.{i}.Get_InterfaceName</Name>
++	</Param>
++	<Param>
++	    <Name>Device.Bridging.Bridge.{i}.Port.{i}.Name</Name>
+         </Param>
+         <Param>
+             <Name>Device.Bridging.Bridge.{i}.Port.{i}.LastChange</Name>
+diff --git a/source-embedded/CcspCwmpProcessor/ccsp_cwmp_proco_mpaif.c b/source-embedded/CcspCwmpProcessor/ccsp_cwmp_proco_mpaif.c
+index 197fa7c..3eb9dc2 100644
+--- a/source-embedded/CcspCwmpProcessor/ccsp_cwmp_proco_mpaif.c
++++ b/source-embedded/CcspCwmpProcessor/ccsp_cwmp_proco_mpaif.c
+@@ -1818,14 +1818,16 @@ CcspCwmppoMpaSetParameterValuesWithWriteID
+             char*   faultParam = NULL;
+             BOOL bRestartRadio1 = FALSE;
+             BOOL bRestartRadio2 = FALSE;
++	    BOOL bRestartRadio3 = FALSE;
+             int nreq = 0,x,index;
+             int apply_rf;
+ 
+             parameterValStruct_t *val = NULL;
+-            parameterValStruct_t val_set[4] = { { "Device.WiFi.Radio.1.X_CISCO_COM_ApplySettingSSID","1", ccsp_int}, 
++            parameterValStruct_t val_set[5] = { { "Device.WiFi.Radio.1.X_CISCO_COM_ApplySettingSSID","1", ccsp_int},
+                 { "Device.WiFi.Radio.1.X_CISCO_COM_ApplySetting", "true", ccsp_boolean},
+                 { "Device.WiFi.Radio.2.X_CISCO_COM_ApplySettingSSID","2", ccsp_int},
+-                { "Device.WiFi.Radio.2.X_CISCO_COM_ApplySetting", "true", ccsp_boolean}};
++                { "Device.WiFi.Radio.2.X_CISCO_COM_ApplySetting", "true", ccsp_boolean},
++		{ "Device.WiFi.Radio.3.X_CISCO_COM_ApplySetting", "true", ccsp_boolean}};
+             for(x =0; x<= noOfParam; x++)
+             {
+                 if (ParamName[x] == NULL)
+@@ -1841,6 +1843,10 @@ CcspCwmppoMpaSetParameterValuesWithWriteID
+                 {
+                     bRestartRadio2 = TRUE;
+                 }
++                else if(!strncmp(ParamName[x],"Device.WiFi.Radio.3.",20))
++                {
++                    bRestartRadio3 = TRUE;
++                }
+                 else{
+ 
+                     if((!strncmp(ParamName[x],"Device.WiFi.SSID.",17)))
+@@ -1849,17 +1855,22 @@ CcspCwmppoMpaSetParameterValuesWithWriteID
+                         sscanf(ParamName[x],"Device.WiFi.SSID.%d",&index);
+                         printf("index = %d\n",index);
+                         //SSID = (1 << ((index)-1));
+-                        apply_rf = (2  - ((index)%2));
+-                        printf("apply_rf = %d\n",apply_rf);
+-                        if(apply_rf == 1)
+-                        {
+-                            bRestartRadio1 = TRUE;
++			//
++                        if ((index > 16 && index < 25) || (index > 40 && index < 49) || index == 51) {
++                            bRestartRadio3 = TRUE;
++                        } else {
++
++                            apply_rf = (2  - ((index)%2));
++                            printf("apply_rf = %d\n",apply_rf);
++                            if(apply_rf == 1)
++                            {
++                                bRestartRadio1 = TRUE;
++                            }
++                            else if(apply_rf == 2)
++                            {
++                                bRestartRadio2 = TRUE;
++                            }
+                         }
+-                        else if(apply_rf == 2)
+-                        {
+-                            bRestartRadio2 = TRUE;
+-                        }				
+-
+                     }
+                     else if (strncmp(ParamName[x], "Device.WiFi.AccessPoint.", 24) == 0)
+                     {
+@@ -1881,6 +1892,23 @@ CcspCwmppoMpaSetParameterValuesWithWriteID
+                                 }
+                             }
+                         }
++			else
++			{
++			    sscanf(ParamName[x],"Device.WiFi.AccessPoint.%d",&index);
++			    if ((index > 16 && index < 25) || (index > 40 && index < 49) || index == 51) {
++                                bRestartRadio3 = TRUE;
++                            } else {
++                                apply_rf = (2  - ((index)%2));
++                                if(apply_rf == 1)
++                                {
++                                    bRestartRadio1 = TRUE;
++                                }
++                                else if(apply_rf == 2)
++                                {
++                                    bRestartRadio2 = TRUE;
++                                }
++                             }
++		        }
+                     }
+                     else if ((strncmp(ParamName[x], "Device.WiFi.X_LGI-COM_SoftBlock.", 32) == 0) ||
+                              (strncmp(ParamName[x], "Device.WiFi.X_LGI-COM_BandSteering.SSID.", 40) == 0) ||
+@@ -1917,6 +1945,12 @@ CcspCwmppoMpaSetParameterValuesWithWriteID
+                 val = &val_set[2];
+                 nreq = 2;
+             }
++            else if(bRestartRadio3)
++            {
++                printf("Need to restart Radio 3\n");
++                val = &val_set[3];
++                nreq = 2;
++            }
+ 
+             nResult = CcspBaseIf_setParameterValues
+                 (
+

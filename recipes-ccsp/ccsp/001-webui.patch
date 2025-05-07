@@ -1,0 +1,18 @@
+From: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+Date: Fri Jul 15 20:06:15 2022 +0530
+Subject: recipes-ccsp: RDK-B Board Bring up and Services
+Signed-off-by: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+
+diff --git a/source/Styles/xb3/config/webgui.sh b/source/Styles/xb3/config/webgui.sh
+index 6c6ad35..92613de 100755
+--- a/source/Styles/xb3/config/webgui.sh
++++ b/source/Styles/xb3/config/webgui.sh
+@@ -89,7 +89,7 @@ if [ "x$BOX_TYPE" != "xHUB4" ]; then
+     source /fss/gw/etc/utopia/service.d/log_env_var.sh
+ fi
+ REVERT_FLAG="/nvram/reverted"
+-LIGHTTPD_CONF="/etc/lighttpd.conf"
++LIGHTTPD_CONF="/etc/lighttpd/lighttpd.conf"
+ LIGHTTPD_CONF_TXT="/tmp/lighttpdconfig.txt"
+ FILE_LOCK="/tmp/webgui.lock"
+ MAX_RETRY_COUNT=10
