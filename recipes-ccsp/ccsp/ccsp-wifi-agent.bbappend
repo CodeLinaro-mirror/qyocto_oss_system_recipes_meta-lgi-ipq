@@ -4,7 +4,7 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
 
 DEPENDS_append = " cjson hal-vlan"
 CFLAGS_append = " -DRDKLOGGER_SUPPORT_WIFI_ -D_ENABLE_BAND_STEERING_ -D_RDK_REF_PLATFORM_ -DDSLITE_FEATURE_SUPPORT_ -DDDNS_BROADBANDFORUM_ -DDEVICE_GATEWAY_ASSOCIATION_FEATURE_ \
-                  -DFEATURE_FWUPGRADE_MANAGER_ -DFEATURE_RDKB_GPON_MANAGER_ -DFEATURE_RDKB_XDSL_PPP_MANAGER_ -DCONFIG_DFS -DWIFI_HAL_VERSION_3 -Wno-error "
+                  -DFEATURE_FWUPGRADE_MANAGER_ -DFEATURE_RDKB_GPON_MANAGER_ -DFEATURE_RDKB_XDSL_PPP_MANAGER_ -DCONFIG_DFS -DWIFI_HAL_VERSION_3 -Wno-error -D_LG_MV2_PLUS_ "
 
 LDFLAGS += " \
 	-lutopiautil \
@@ -84,6 +84,11 @@ SRC_URI_append = " \
     file://038-Unsupported-11BE-mode.patch \
     file://039-MFP-RFC-Issue.patch \
     file://040-Airties-Controller-notification.patch \
+    file://041-lgi-compilation.patch \
+    file://042-COSA-QCA-ARM-macro.patch \
+    file://043-lgi_regulatory_domain_fix.patch \
+    file://044-WDS-dmcli-execution-fail-error.patch \
+    file://045-lgi_zerodfs_dml_error_check.patch \
     "
 do_configure_prepend() {
     sed -ni '/History/{x;d;};1h;1!{x;p;};${x;p;}' ${S}/config-atom/TR181-WiFi-USGv2.XML

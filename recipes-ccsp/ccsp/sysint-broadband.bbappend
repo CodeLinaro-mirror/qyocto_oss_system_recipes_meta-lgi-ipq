@@ -10,9 +10,7 @@ SRC_URI += "file://run_rm_key.sh \
             file://utopia.service \
             file://device.properties \
             file://rdkbLogMonitor.sh \
-            file://logfiles.sh \
 	    file://dcm.properties \
-	    file://include.properties \
 	    file://dcm-log.service \
 	    file://log_agent.service \
 	    file://001-Captive_Portal_Webgui_arm.patch \
@@ -32,10 +30,7 @@ do_install_append() {
         install -m 0755 ${WORKDIR}/parodus.service ${D}${systemd_unitdir}/system/
 	install -m 0755 ${WORKDIR}/dcm-log.service ${D}${systemd_unitdir}/system/
 	install -m 0755 ${WORKDIR}/log_agent.service ${D}${systemd_unitdir}/system/
-        install -m 0755 ${WORKDIR}/rdkbLogMonitor.sh ${D}/rdklogger/
-        install -m 0755 ${WORKDIR}/logfiles.sh ${D}/rdklogger/
 	install -m 0644 ${WORKDIR}/dcm.properties ${D}${sysconfdir}
-	install -m 0644 ${WORKDIR}/include.properties ${D}${sysconfdir}
 
         sed -i "/if \[ \! -f \/usr\/bin\/GetConfigFile \]\;then/,+4d" ${D}/rdklogger/logfiles.sh
         install -m 0755 ${S}/getaccountid.sh ${D}${base_libdir}/rdk

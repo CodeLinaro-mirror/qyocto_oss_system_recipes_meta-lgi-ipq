@@ -3,10 +3,10 @@ Date: Mon Dec 16 13:39:36 2024 +0530
 Subject: [ccsp-wifi-agent] : Set Country code for one radio should update the remaining radios.
 Signed-off-by: Robin Rajamony <rrajamon@qti.qualcomm.com>
 
-diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
-index f36c0b4..82087ca 100755
---- a/source/TR-181/ml/cosa_wifi_dml.c
-+++ b/source/TR-181/ml/cosa_wifi_dml.c
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
 @@ -4981,14 +4981,19 @@ Radio_SetParamStringValue
          char*                       pString
      )
@@ -45,7 +45,7 @@ index f36c0b4..82087ca 100755
          if (regDomainStrToEnum(pString, &tmpCountryCode) != ANSC_STATUS_SUCCESS)
          {
              return FALSE;
-@@ -5218,6 +5234,27 @@ Radio_SetParamStringValue
+@@ -5218,6 +5234,26 @@ Radio_SetParamStringValue
  
          wifiRadioOperParam->countryCode = tmpCountryCode;
          pWifiRadioFull->Cfg.isRadioConfigChanged = TRUE;
@@ -61,7 +61,6 @@ index f36c0b4..82087ca 100755
 +            rc = STRCPY_S_NOCLOBBER( pWifiRadioFull2->Cfg.RegulatoryDomain, sizeof(pWifiRadioFull2->Cfg.RegulatoryDomain), pString );
 +            ERR_CHK(rc);
 +
-+           memset(&wifiRadioOperParam1, 0, sizeof(wifi_radio_operationParam_t));
 +           wifiRadioOperParam1 = getRadioOperationParam(idx);
 +           if (wifiRadioOperParam1 == NULL)
 +           {

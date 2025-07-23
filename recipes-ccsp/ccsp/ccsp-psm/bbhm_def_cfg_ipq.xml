@@ -2605,7 +2605,7 @@
 
   <Record name="dmsb.wanmanager.allowremoteinterfaces" type="astr">0</Record>
   <Record name="dmsb.wanmanager.RestorationDelay" type="astr">45</Record>
-  <Record name="dmsb.wanmanager.wan.interfacecount" type="astr">2</Record>
+  <Record name="dmsb.wanmanager.wan.interfacecount" type="astr">1</Record>
   <Record name="dmsb.wanmanager.group.Count" type="astr">1</Record>
   <Record name="dmsb.wanmanager.group.1.policy" type="astr">6</Record>
   <Record name="dmsb.wanmanager.if.1.BaseInterface" type="astr">Device.Ethernet.X_RDK_Interface.1</Record>
@@ -2618,7 +2618,7 @@
 
   <Record name="dmsb.wanmanager.if.1.VirtualInterfaceifcount" type="astr">1</Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.Enable" type="astr">TRUE</Record>
-  <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.Alias" type="astr">WANOE</Record>
+  <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.Alias" type="astr">DATA</Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.Name" type="astr">erouter0</Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.EnableMAPT" type="astr">FALSE</Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.EnableDSLite" type="astr">FALSE</Record>
@@ -2633,32 +2633,6 @@
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.VlanCount" type="astr">0</Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.VLAN.1.Interface" type="astr"></Record>
   <Record name="dmsb.wanmanager.if.1.VirtualInterface.1.MarkingCount" type="astr">0</Record>
-
-  <Record name="dmsb.wanmanager.if.2.BaseInterface" type="astr">Device.Cellular.Interface.1</Record>
-
-  <Record name="dmsb.wanmanager.if.2.Selection.Enable" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.Selection.ActiveLink" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.Selection.RequiresReboot" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.Selection.Group" type="astr">1</Record>
-  <Record name="dmsb.wanmanager.if.2.Selection.Priority" type="astr">1</Record>
-  <Record name="dmsb.wanmanager.if.2.Selection.Timeout" type="astr">20</Record>
-
-  <Record name="dmsb.wanmanager.if.2.VirtualInterfaceifcount" type="astr">1</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.Enable" type="astr">TRUE</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.Alias" type="astr">LTE</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.Name" type="astr">wwan0</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.EnableMAPT" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.EnableDSLite" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.EnableIPoE" type="astr">FALSE</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.PPPInterface" type="astr"></Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.IPInterface" type="astr"></Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.IP.Mode" type="astr">3</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.IP.IPv4Source" type="astr">1</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.IP.IPv6Source" type="astr">1</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.VlanInUse" type="astr"></Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.Timeout" type="astr">0</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.VlanCount" type="astr">0</Record>
-  <Record name="dmsb.wanmanager.if.2.VirtualInterface.1.MarkingCount" type="astr">0</Record>
 
   <Record name="dmsb.pppmanager.pppifcount" type="astr">1</Record>
   <Record name="dmsb.pppmanager.if.1.Alias" type="astr">Interface1</Record>

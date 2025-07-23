@@ -25,7 +25,6 @@ CFLAGS_remove = " ${@bb.utils.contains('DISTRO_FEATURES', 'rdkb_xdsl_ppp_manager
 
 FILESEXTRAPATHS_prepend := "${THISDIR}:"
 SRC_URI += " file://001-CcsPandM-middle-layer-src.patch \
-             file://002-CcsPandM-cosa_dhcpv6_apis.patch \
              file://004-CcsPandM-cosa_ip_dml.patch \
 	         file://007-CcspPandM-Bridging-VLAN.patch \
      	     file://008_CcspPandM_McProxy.patch \
@@ -36,18 +35,19 @@ SRC_URI += " file://001-CcsPandM-middle-layer-src.patch \
              file://013_TR181-USGv2_WifiReload.patch \
 	         file://014-VLANTermination.patch \
 	         file://015-t2_pam_enable.patch \
-             file://015-GRE-Files-for-23q1.patch \
 	         file://016-Remote-http-pandm.patch \
              file://017-Captive_Portal_network_response.patch \
 	         file://019_PandM_UPnP_remove.patch \
 	         file://020_RFC_PAM_FIX.patch \
+	         file://021_BridgeMode_support.patch \
+             file://022_FactoryReset_count_fix.patch \
 		"
 
 do_compile_prepend () {
 	#for GRETAP support
-        sed -i '2i <?define INTEL_GRE_HOTSPOT=True?>' ${S}/config-arm/TR181-USGv2.XML
+	#sed -i '2i <?define INTEL_GRE_HOTSPOT=True?>' ${S}/config-arm/TR181-USGv2.XML
 	#for IPQ support in PAM xml file
-	sed -i '2i <?define _PLATFORM_IPQ_=True?>' ${S}/config-arm/TR181-USGv2.XML
+	#sed -i '2i <?define _PLATFORM_IPQ_=True?>' ${S}/config-arm/TR181-USGv2.XML
 }
 do_configure_prepend () {
    #for WanManager support
@@ -98,68 +98,6 @@ do_install_append() {
     install -d ${D}/fss/gw/usr/sbin
     ln -sf /sbin/ip.iproute2 ${D}/fss/gw/usr/sbin/ip
 
-    #captiveportal redirection
-    DISTRO_ENABLED="${@bb.utils.contains('DISTRO_FEATURES','webui_jst','true','false',d)}"
-    if [ $DISTRO_ENABLED = 'false' ]; then
-    sed -i "/captiveportaldhcp/a fi" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a lighttpd -f /var/lighttpd.conf" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a sleep 2" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a killall lighttpd" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a sed -i '\$d' /var/lighttpd.conf" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a sed -i '\$d' /var/lighttpd.conf" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a sed -e '/url.redirect/ s/^#*/#/' -i /var/lighttpd.conf" ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a if [ \$CAPTIVEPORTAL == \"$\" ] ; then"  ${D}/etc/revert_redirect.sh
-    sed -i "/captiveportaldhcp/a CAPTIVEPORTAL=\`cat /var/lighttpd.conf | grep captiveportal.php | cut -c1\`" ${D}/etc/revert_redirect.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a lighttpd -f \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sleep 2" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a killall lighttpd" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sed -i '\$d' \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sed -i '\$d' \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sed -e '/url.redirect/ s/^#*/#/' -i \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ \$CAPTIVEPORTAL == \"\$\" ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a CAPTIVEPORTAL=\`cat /var/lighttpd.conf | grep captiveportal.php | cut -c1\`" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ \"\$CaptivePortal_flag\" == 1 ] && [ \"\$1\" == \"false\" ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a lighttpd -f \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sleep 2" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a killall lighttpd" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"}\" >> \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"}\" >> \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"\\\\\$HTTP[\\\\\"host\\\\\"] !~ \\\\\":8080\\\\\" {  \\\\\$HTTP[\\\\\"url\\\\\"] !~ \\\\\"captiveportal.php\\\\\" {  \\\\\$HTTP[\\\\\"referer\\\\\"] == \\\\\"\\\\\" { url.redirect = ( \\\\\".*\\\\\" => \\\\\"http://10.0.0.1/captiveportal.php\\\\\" ) url.redirect-code = 303 }\" >> \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a else" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"}\" >> \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"}\" >> \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a sed -i \"/captiveportal.php/ s/^#*//g\" \$LIGHTTPD_CONF" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a else" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a echo \"Already lighttpd was successfully running with captiveportal changes\"" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ \"\$lighttpd\" == \"\$\" ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ \"\$lighttpd_flag\" == 1 ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a lighttpd=\`cat /var/lighttpd.conf | grep captiveportal.php | cut -c1\`" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a lighttpd_flag=\`cat /var/lighttpd.conf | grep captiveportal.php | wc -l\`" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ \"\$CaptivePortal_flag\" == 1 ] && [ \"\$1\" == \"true\" ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a fi" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a CaptivePortal_flag=1" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a else" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a CaptivePortal_flag=0" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a if [ -f /nvram/reverted ] ; then" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a LIGHTTPD_CONF=/var/lighttpd.conf" ${D}/etc/restart_services.sh
-    sed -i "/dibbler-server start/a #captiveportal redirection" ${D}/etc/restart_services.sh
-    fi
-
-########## ETHWAN Support
-#   sed -i "s/\"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.AllowEthernetWAN\"\ :\ \"false\"\ \,/\"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.AllowEthernetWAN\" : \"true\" ,/g" ${D}/etc/partners_defaults.json
-
-##### REFPLTB-728
-#    sed -i "s/www.rdkcentral.com/www.google.com/g" ${D}/etc/partners_defaults.json	
-#    sed -i "/productname\" : \"RDKM\"/{N;s/\n.*//;}" ${D}/etc/partners_defaults.json
-#    sed -i "/productname\" : \"RDKM\"/a \ \t\"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.link\" : \"www.rdkcentral.com\"," ${D}/etc/partners_defaults.json
-#    sed -i "/UserGuideLink\" : \"https:\/\/wiki.rdkcentral.com\/display\/RDK\/Download+and+Build+Documentation\",/{N;s/\n.*//;}" ${D}/etc/partners_defaults.json
-#    sed -i "/UserGuideLink\" : \"https:\/\/wiki.rdkcentral.com\/display\/RDK\/Download+and+Build+Documentation\",/a \ \t\"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.Footer.CustomerCentralLink\" : \"https:\/\/www.rdkcentral.com\/\"," ${D}/etc/partners_defaults.json
-#    sed -i "s/www.comcast.net/www.google.com/g" ${D}/etc/partners_defaults.json
 }
 
 FILES_${PN} += " \

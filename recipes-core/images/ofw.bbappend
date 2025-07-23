@@ -13,9 +13,6 @@ IMAGE_INSTALL:remove = "ccsp-hotspot-kmod"
 # removing for now, it requires dbus
 IMAGE_INSTALL:remove = "modemmanager"
 
-# difficult to build, removing for now
-IMAGE_INSTALL:remove = "ppp ppp-oe rp-pppoe"
-
 # don't need cm-agent on fiber
 IMAGE_INSTALL:remove = "ccsp-cm-agent"
 
@@ -34,12 +31,21 @@ IPQ_BASE_PKGS:remove = "modemmanager"
 IMAGE_INSTALL:append = " mtd-utils-ubifs "
 
 IMAGE_INSTALL:append = " util-linux "
+# IMAGE_INSTALL += " \
+#	ipq-boot \
+#	${SHORTCUT_FE} \
+#	board-default \
+#	qca-mcs-lkm \
+#	pdt \
+#	"
 
 IMAGE_INSTALL += " \
+	kernel-modules \
 	${IPQ_BASE_PKGS} \
 	${NETWORK_PKGS} \
 	${UTILS} \
 	board-default \
+	qc-config \
 	"
 
 IMAGE_INSTALL_append_ipq40xx += "${SSDK_HNAT_PKGS} \

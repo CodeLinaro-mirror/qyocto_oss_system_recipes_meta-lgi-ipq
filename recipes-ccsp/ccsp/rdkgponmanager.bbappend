@@ -7,6 +7,7 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
 SRC_URI_append = " \
     file://001-RdkGponManager.patch \
 	file://002-lgi-wan-unify-conf-path.patch \
+	file://003-LGI-ONT-DataModels.patch \
 "
 
 EXTRA_OECONF_remove_kirkstone = " --with-ccsp-platform=bcm --with-ccsp-arch=arm "

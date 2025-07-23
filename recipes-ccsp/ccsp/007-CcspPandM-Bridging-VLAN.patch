@@ -23,7 +23,7 @@ index 4ee89118..33066670 100644
                <type>string(64)</type>
                <syntax>string</syntax>
 diff --git a/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c b/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
-index 60386a41..555e8406 100644
+index 60386a41..87caf076 100644
 --- a/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
 +++ b/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
 @@ -70,7 +70,7 @@
@@ -1219,3 +1219,304 @@ index e2f76151..bbc41438 100644
      //$HL 4/29/2013
      CosaBridgingRegGetInfo((ANSC_HANDLE)pMyObject);
      CosaDmlPrintHSVlanPsmValue( (char*)__FUNCTION__ , __LINE__ );
+diff --git a/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c b/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
+index 60386a41..87caf076 100644
+--- a/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
++++ b/source-arm/TR-181/board_sbapi/cosa_bridging_apis.c
+@@ -64,7 +64,7 @@
+ #include "safec_lib_common.h"
+ #include <errno.h>
+ 
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ #include "cosa_bridging_apis_ext.h"
+ #include "cosa_ethernet_apis_ext.h"
+ #include <utctx/utctx_api.h>
+@@ -99,7 +99,7 @@ static int saveID(char* Namespace, char* ifName, ULONG ulInstanceNumber,char* pA
+ 
+ 
+ 
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ #include <net/if.h>
+ #include <sys/socket.h>
+ #include <sys/ioctl.h>
+@@ -726,7 +726,7 @@ CosaDmlBrgInit
+     UNREFERENCED_PARAMETER(hDml);
+     UNREFERENCED_PARAMETER(phContext);
+     print_time("CosaDmlBrgInit -- in");
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     int retPsmGet1 = CCSP_SUCCESS;
+     int retPsmGet2 = CCSP_SUCCESS;
+     //$HL 7/8/2013
+@@ -916,7 +916,7 @@ CosaDmlBrgGetNumberOfEntries
+         ANSC_HANDLE                 hContext
+     )
+ {
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     int numOfEntries = 0;
+     //CcspTraceInfo(("------CosaDmlBrgGetNumberOfEntries...\n"));
+     //AnscTraceFlow(("<HL> %s \n",__FUNCTION__));
+@@ -969,7 +969,7 @@ CosaDmlBrgGetEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgGetEntry, ulIndex:%d...\n", ulIndex));
+     errno_t rc = -1;
+     PBRIDGE pBridge = (PBRIDGE)AnscSListGetEntryByIndex(&g_Bridgings.bridgeList,ulIndex);
+@@ -1044,7 +1044,7 @@ CosaDmlBrgSetValues
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     errno_t rc = -1;
+     //AnscTraceFlow(("<HL> %s Index=%lu instancenum=%lu\n",__FUNCTION__,ulIndex,ulInstanceNumber));
+ 
+@@ -1105,7 +1105,7 @@ CosaDmlBrgAddEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     PBRIDGE pBridge = NULL;
+     pBridge = (PBRIDGE)AnscAllocateMemory(sizeof (BRIDGE));
+     errno_t rc = -1;
+@@ -1210,7 +1210,7 @@ CosaDmlBrgDelEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("<HL> %s \n",__FUNCTION__));
+ 
+     PBRIDGE pBridge = getBridge(ulInstanceNumber);
+@@ -1311,7 +1311,7 @@ CosaDmlBrgSetCfg
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     int bEvent = 0;
+     errno_t rc = -1;
+     //AnscTraceFlow(("<HL> %s \n",__FUNCTION__));
+@@ -1381,7 +1381,7 @@ CosaDmlBrgGetCfg
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgGetCfg...\n"));
+     PBRIDGE pBridge = getBridge(pCfg->InstanceNumber);
+     errno_t rc = -1;
+@@ -1443,7 +1443,7 @@ CosaDmlBrgGetInfo
+ )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgGetInfo...\n"));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulInstanceNumber);
+@@ -1463,7 +1463,7 @@ int CosaDmlBrgGetVLANID
+         ULONG                       ulInstanceNumber
+     )
+ {
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgGetInfo...\n"));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulInstanceNumber);
+@@ -1480,7 +1480,7 @@ int CosaDmlPortGetVLANID
+         ULONG                       uPortInstanceNumber
+     )
+ {
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(uBridgeInstanceNumber);
+     if (!pBridge) {
+@@ -1499,7 +1499,7 @@ char * CosaDmlBrgGetName
+         ULONG                       ulInstanceNumber
+     )
+ {
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgGetInfo...\n"));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulInstanceNumber);
+@@ -1541,7 +1541,7 @@ CosaDmlBrgPortGetNumberOfEntries
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ //    CcspTraceInfo(("------CosaDmlBrgPortGetNumberOfEntries...\n"));
+ //    AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -1598,7 +1598,7 @@ CosaDmlBrgPortGetEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ //    CcspTraceInfo(("------CosaDmlBrgPortGetEntry...\n"));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+ //    AnscTraceFlow(("<HL> %s ulIndex=%d\n",__FUNCTION__,ulIndex));
+@@ -1691,7 +1691,7 @@ CosaDmlBrgPortSetValues
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     errno_t rc      = -1;
+     //CcspTraceInfo(("------CosaDmlBrgPortSetValues...\n"));
+@@ -1754,7 +1754,7 @@ CosaDmlBrgPortAddEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgPortAddEntry...\n"));
+     //AnscTraceFlow(("<HL> %s bridge inst=%lu\n",__FUNCTION__,ulBrgInstanceNumber));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -1860,7 +1860,7 @@ CosaDmlBrgPortDelEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgPortDelEntry...\n"));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+@@ -1907,7 +1907,7 @@ CosaDmlBrgPortSetCfg
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ //    CcspTraceInfo(("------CosaDmlBrgPortSetCfg...\n"));
+ //    AnscTraceFlow(("<HL> %s\n",__FUNCTION__)); 
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -2015,7 +2015,7 @@ CosaDmlBrgPortGetCfg
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgPortGetCfg...\n"));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -2092,7 +2092,7 @@ CosaDmlBrgPortGetInfo
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //CcspTraceInfo(("------CosaDmlBrgPortGetInfo...\n"));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -2150,7 +2150,7 @@ CosaDmlBrgPortGetStats
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     if (pBridge == NULL) {
+         CcspTraceInfo(("< %s > <pBridge == NULL>\n",__FUNCTION__));
+@@ -2208,7 +2208,7 @@ CosaDmlBrgVlanAddEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("------%s...\n", __func__));
+     //AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -2259,7 +2259,7 @@ CosaDmlBrgVlanDelEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("------%s...\n", __func__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     if (pBridge == NULL) {
+@@ -2277,7 +2277,7 @@ CosaDmlBrgVlanGetNumberOfEntries
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ //    CcspTraceInfo(("------CosaDmlBrgPortGetNumberOfEntries...\n"));
+ //    AnscTraceFlow(("<HL> %s\n",__FUNCTION__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+@@ -2303,7 +2303,7 @@ CosaDmlBrgVlanSetValues
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     errno_t rc      = -1;
+     //CcspTraceInfo(("------CosaDmlBrgPortSetValues...\n"));
+@@ -2373,7 +2373,7 @@ ANSC_STATUS CosaDmlBrgVlanGetEntry
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ //    CcspTraceInfo(("------CosaDmlBrgVlanGetEntry...\n"));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     errno_t rc      = -1;
+@@ -2421,7 +2421,7 @@ CosaDmlBrgVlanSetCfg
+     )
+ {
+     UNREFERENCED_PARAMETER(hContext);
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     AnscTraceFlow(("------%s...\n", __func__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+    // PBRIDGE_VLAN curVlan = NULL;
+@@ -2512,7 +2512,7 @@ CosaDmlBrgVlanPortAddEntry
+ #if defined _COSA_SIM_ 
+     return ANSC_STATUS_CANT_FIND;
+ #endif
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("------%s...\n", __func__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     if (pBridge == NULL) {
+@@ -2571,7 +2571,7 @@ CosaDmlBrgVlanPortDelEntry
+ #if defined _COSA_SIM_ 
+     return ANSC_STATUS_CANT_FIND;
+ #endif
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+     //AnscTraceFlow(("------%s...\n", __func__));
+     PBRIDGE pBridge = getBridge(ulBrgInstanceNumber);
+     if (pBridge == NULL) {
+@@ -2585,7 +2585,7 @@ CosaDmlBrgVlanPortDelEntry
+ #endif
+ }
+ 
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ 
+ ///Maps a bridge instance number to a backend object
+ PBRIDGE getBridge(ULONG instanceNumber) 
+@@ -3901,7 +3901,7 @@ ANSC_STATUS lSwBrRemoveVlan(struct bridge *bridge, ULONG vlanInstanceNumber)
+ #endif
+ 
+ 
+-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_)
++#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+ 
+ //Control functions for ethernet lan's linux bridge TR181 bridge port-------------------------------------------------------------------------
+ ANSC_STATUS lanBrPCtlSetEnabled(PBRIDGE_PORT port, BOOLEAN enable) {

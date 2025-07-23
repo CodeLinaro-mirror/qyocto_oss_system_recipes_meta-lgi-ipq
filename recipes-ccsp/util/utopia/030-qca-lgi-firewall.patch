@@ -62,6 +62,15 @@ Index: git/source/firewall/firewall.c
         fprintf(fp, "-A wanattack -s %s %s -j LOG --log-prefix \"DoS Attack - LAND Attack\" --log-level 7\n", wan_ip, logRateLimit);
  #elif defined(_PROPOSED_BUG_FIX_)
         if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,17,0))
+@@ -10169,7 +10169,7 @@ static int do_parcon_mgmt_site_keywd(FIL
+ 					//Intel Proposed RDKB Generic Bug Fix from XB6 SDK
+ 					fprintf(fp, "-A lan2wan_pc_site -p tcp -m tcp --dport 80 -m webstr --host \"%s\" -j LOG_SiteBlocked_%d_DROP\n", query + host_name_offset, idx);
+ 					fprintf(fp, "-A lan2wan_pc_site -p tcp -m tcp --dport 443 -m webstr --host \"%s\" -j LOG_SiteBlocked_%d_DROP\n", query + host_name_offset, idx);
+-#elif defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_)
++#elif defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_) || defined(_COSA_QCA_ARM_)
+                     fprintf(fp, "-A lan2wan_pc_site -p tcp -m tcp --dport 80 -d \"%s\" -j LOG_SiteBlocked_%d_DROP\n", query + host_name_offset, idx);
+                     fprintf(fp, "-A lan2wan_pc_site -p tcp -m tcp --dport 443 -d \"%s\" -j LOG_SiteBlocked_%d_DROP\n", query + host_name_offset, idx);
+ #elif !defined(_XER5_PRODUCT_REQ_)
 @@ -16989,7 +16989,7 @@ static void do_ipv6_filter_table(FILE *f
         * exclude primary lan*/
        prepare_ipv6_multinet(fp);

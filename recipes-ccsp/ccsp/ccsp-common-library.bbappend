@@ -21,6 +21,7 @@ SRC_URI_append = " \
     file://ccspwifiagent.service \
     file://if_check.sh \
     file://002-6G-CommonLib-change.patch \
+    file://003-RdkGponManagerService.patch \
 "
 
 SRC_URI:append += "${@bb.utils.contains('SOC_T', "ipq53xx", "file://003-wifiagent-service.patch", "", d)}"
@@ -86,7 +87,7 @@ do_install_append_class-target () {
     install -D -m 0644 ${S}/systemd_units/RdkPppManager.service ${D}${systemd_unitdir}/system/RdkPppManager.service
     install -D -m 0644 ${S}/systemd_units/RdkGponManager.service ${D}${systemd_unitdir}/system/RdkGponManager.service
 
-    sed -i  '/Description=/a ConditionPathExists=/tmp/fontanaenabled' ${D}${systemd_unitdir}/system/RdkGponManager.service
+    sed -i  '/Description=/a ExecStart= /bin/sh -c "/etc/init.d/omci_done start" ConditionPathExists=/tmp/fontanaenabled' ${D}${systemd_unitdir}/system/RdkGponManager.service
     sed -i '/ExecStop=/a ExecStopPost= /bin/sh -c "/etc/init.d/omci_done stop"' ${D}${systemd_unitdir}/system/RdkGponManager.service
 
 
@@ -108,7 +109,6 @@ do_install_append_class-target () {
     sed -i 's/300/12/g' ${D}${systemd_unitdir}/system/rfc.service
 
     #Remove pre execution script validation from Psm service
-    sed -i "/utopiaInitCheck.sh/d" ${D}${systemd_unitdir}/system/PsmSsp.service
     sed -i "/log_psm.db.sh/d" ${D}${systemd_unitdir}/system/PsmSsp.service
     sed -i "/migration_to_psm.sh/d" ${D}${systemd_unitdir}/system/PsmSsp.service
 

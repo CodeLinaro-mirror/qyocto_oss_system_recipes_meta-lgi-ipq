@@ -1,7 +1,7 @@
 FILESPATH =+ "${TOPDIR}/../rdkb/devices/ipq/hal:"
 SRC_URI += "file://hal-qcawifi"
 
-DEPENDS += "libnl qca-wifi qca-cfg80211 qca-cfg80211tool glib-2.0 libwpa2"
+DEPENDS += "libnl qca-wifi qca-cfg80211 qca-cfg80211tool glib-2.0 libwpa2 qc-config"
 
 TARGET_CPPFLAGS +="-I${STAGING_DIR_TARGET}/usr/include"
 TARGET_CPPFLAGS +="-I${STAGING_DIR}/usr/include"
@@ -11,11 +11,12 @@ RDEPENDS_${PN} += " qca-cfg80211 "
 RDEPENDS_${PN} += " qca-cfg80211tool"
 RDEPENDS_${PN} += " qca-wifi"
 RDEPENDS_${PN} += " libwpa2"
+RDEPENDS_${PN} += " qc-config"
 
 CFLAGS_append = " -I=${includedir}/libnl3 ${TARGET_CPPFLAGS} -I${STAGING_INCDIR} \
                   -I${STAGING_LIBDIR} -DQCANL_LIB_ADD_API_SUPPORT_SINGLE_WIPHY_MLO \
                   -DLGI_RDKB "
-LDFLAGS_append = " -L${STAGING_LIBDIR} -lnl-nf-3 -lnl-route-3 -lnl-3 -lnl-xfrm-3 -lnl-genl-3 -lglib-2.0 -lwpa2 -lm"
+LDFLAGS_append = " -L${STAGING_LIBDIR} -lnl-nf-3 -lnl-route-3 -lnl-3 -lnl-xfrm-3 -lnl-genl-3 -lglib-2.0 -lwpa2 -lm -lqcconfig_utils"
 
 SOC="${@d.getVar('SOC_FAMILY', d, 1).split(':')[1]}"
 export SOC_T = "${@d.getVar('SOC', d, 0).split('_')[0]}"

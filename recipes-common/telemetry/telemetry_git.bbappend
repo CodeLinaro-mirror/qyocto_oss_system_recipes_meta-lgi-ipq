@@ -6,9 +6,10 @@ do_install_append_broadband() {
         install -d ${D}${sysconfdir}
 }
 
-SYSTEMD_SERVICE_${PN}_append_broadband = " telemetry2_0.service \
-                                           telemetry2_0.path \
-"
+# OFW is not using systemd to control telemetry2_0
+#inherit systemd
+
+SYSTEMD_SERVICE_${PN}_append_broadband = " telemetry2_0.service telemetry2_0.path "
 
 FILES_${PN} += " \
     /lib/systemd/system/telemetry2_0.service \

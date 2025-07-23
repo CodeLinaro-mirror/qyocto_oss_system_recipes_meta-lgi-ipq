@@ -25,6 +25,7 @@ DISTRO_FEATURES_append_broadband = " RbusBuildFlagEnable"
 DISTRO_FEATURES_append_broadband = " WanManagerUnificationEnable "
 
 DISTRO_FEATURES_append = " lgi_qca "
+DISTRO_FEATURES_append = " wan-traffic-count "
 
 #BB MASKS
 BBMASK += "libdacjwt"
