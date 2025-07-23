@@ -1,0 +1,39 @@
+From: Madumithra Gobalakrishnan <mgobalak@qti.qualcomm.com>
+Date: Wed May 10 15:47:31 2023 +0530
+Subject: [recipes-ccsp]RegulatoryDomain_fix
+Signed-off-by: Madumithra Gobalakrishnan <mgobalak@qti.qualcomm.com>
+
+diff --git a/wifi_hal_generic.h b/wifi_hal_generic.h
+index 2b9d73c..23d0ab5 100644
+--- a/wifi_hal_generic.h
++++ b/wifi_hal_generic.h
+@@ -154,10 +154,14 @@ extern "C"{
+ #endif
+
+
+-#ifdef WIFI_HAL_VERSION_3
++#if defined (WIFI_HAL_VERSION_3) && !defined(_PLATFORM_IPQ807x)
+ #define MAX_NUM_RADIOS           3
++#define MIN_ADDITIONAL_VAP_IDX   24
++#define MAX_ADDITIONAL_VAP_IDX   50
+ #else
+ #define MAX_NUM_RADIOS           2
++#define MIN_ADDITIONAL_VAP_IDX   16
++#define MAX_ADDITIONAL_VAP_IDX   33
+ #endif
+
+ #define MAX_NUM_VAP_PER_RADIO    17
+@@ -700,6 +704,13 @@ typedef enum {
+     wifi_countrycode_ZA, /**< SOUTH AFRICA */
+     wifi_countrycode_ZM, /**< ZAMBIA */
+     wifi_countrycode_ZW, /**< ZIMBABWE */
++    wifi_countrycode_AX, /**< ALAND_ISLANDS */
++    wifi_countrycode_BL, /**< SAINT_BARTHELEMY */
++    wifi_countrycode_CW, /**< CURACAO */
++    wifi_countrycode_MF, /**< SAINT_MARTIN */
++    wifi_countrycode_SX, /**< SINT_MAARTEN */
++    wifi_countrycode_BQ, /**< BONAIRE_SINT_EUSTATIUS_AND_SABA */
++    wifi_countrycode_00, /**< GLOBAL_CC */
+     wifi_countrycode_max /**< Max number of country code */
+ } wifi_countrycode_type_t;
+

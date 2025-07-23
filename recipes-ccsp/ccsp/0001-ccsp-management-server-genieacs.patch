@@ -1,0 +1,18 @@
+From: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+Date: Mon Aug 29 14:22:39 2022 +0530
+Subject: RDKB - Code Changes to support TR069
+Signed-off-by: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+
+diff --git a/source-embedded/DslhManagementServer/ccsp_management_server.c b/source-embedded/DslhManagementServer/ccsp_management_server.c
+index 68d56c6..5384d6e 100644
+--- a/source-embedded/DslhManagementServer/ccsp_management_server.c
++++ b/source-embedded/DslhManagementServer/ccsp_management_server.c
+@@ -2581,7 +2581,7 @@ int CcspManagementServer_StoreMGMTServerPasswordValuesintoDB( char *pString, int
+ 	}
+ 	else if ( ManagementServerConnectionRequestPasswordID == parameterID )
+ 	{
+-		v_secure_system( "echo %s > /tmp/tempMSCRPwdFile; mkdir -p /nvram/.keys; SaveConfigFile /tmp/tempMSCRPwdFile; rm -rf /tmp/tempMSCRPwdFile", 
++		v_secure_system( "echo %s > /tmp/tempMSCRPwdFile; mkdir -p /nvram/.keys; cp -p /tmp/tempMSCRPwdFile /nvram/.keys/MgmtCRPwdID; rm -rf /tmp/tempMSCRPwdFile",
+ 				 pString );
+ 		AnscTraceWarning((" TR069 %s %d : ManagementServerConnectionRequestPasswordID Changed\n", __FUNCTION__, __LINE__));
+ 		if (access(CCSP_MGMT_CRPWD_FILE,F_OK)!=0)

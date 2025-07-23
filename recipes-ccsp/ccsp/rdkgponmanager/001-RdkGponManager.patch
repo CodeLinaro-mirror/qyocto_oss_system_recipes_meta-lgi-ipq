@@ -1,0 +1,378 @@
+From: sreehari ramanjula <sramanju@qti.qualcomm.com>
+Date: Tue Nov 21 23:21:25 2023 +0530
+Subject: recipes-ccsp: add libsyswrapper as DEPENDS for rdkgponmanager
+Signed-off-by: sreehari ramanjula <sramanju@qti.qualcomm.com>
+
+Index: git/config/RdkGponManager.xml
+===================================================================
+--- git.orig/config/RdkGponManager.xml
++++ git/config/RdkGponManager.xml
+@@ -27,14 +27,10 @@
+                             <func_GetEntryCount>GponPhy_GetEntryCount</func_GetEntryCount>
+                             <func_GetEntry>GponPhy_GetEntry</func_GetEntry>
+                             <func_GetParamStringValue>GponPhy_GetParamStringValue</func_GetParamStringValue>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                             <func_SetParamStringValue>GponPhy_SetParamStringValue</func_SetParamStringValue>
+-<?endif?>
+                             <func_GetParamUlongValue>GponPhy_GetParamUlongValue</func_GetParamUlongValue>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                             <func_GetParamBoolValue>GponPhy_GetParamBoolValue</func_GetParamBoolValue>
+                             <func_SetParamBoolValue>GponPhy_SetParamBoolValue</func_SetParamBoolValue>
+-<?endif?>
+                             <func_Validate>GponPhy_Validate</func_Validate>
+                             <func_Commit>GponPhy_Commit</func_Commit>
+                             <func_Rollback>GponPhy_Rollback</func_Rollback>
+@@ -67,7 +63,7 @@
+                             </parameter>
+                             <parameter>
+                                 <name>PonMode</name>
+-                                <type>string: GPON(0),XG-PON(1),NG-PON2(2),XGS-PON(3)</type>
++                                <type>string: GPON(0),XG-PON(1),NG-PON2(2),XGS-PON(3),XGSPON(4)</type>
+                                 <syntax>uint32/mapped</syntax>
+                             </parameter>
+                             <parameter>
+@@ -85,14 +81,12 @@
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                             <parameter>
+                                 <name>Enable</name>
+                                 <type>boolean</type>
+                                 <syntax>bool</syntax>
+                                 <writable>true</writable>
+                             </parameter>
+-<?endif?>
+                             <parameter>
+                                 <name>Status</name>
+                                 <type>string: Up(0),Down(1),Unknown(2),Dormant(3),NotPresent(4),LowerLayerDown(5),Error(6)</type>
+@@ -103,7 +97,6 @@
+                                 <type>string: Active(0),Standby(1)</type>
+                                 <syntax>uint32/mapped</syntax>
+                             </parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                             <parameter>
+                             	<name>Alias</name>
+                             	<type>string(64)</type>
+@@ -126,7 +119,6 @@
+                             	<type>boolean</type>
+                             	<syntax>bool</syntax>
+                             </parameter>
+-<?endif?>
+                         </parameters>
+                         <objects>
+                                 <object>
+@@ -191,11 +183,7 @@
+                                     </functions>
+                                     <parameters>
+                                         <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                             <name>CurrentVoltage</name>
+-<?else?>
+-                                            <name>VoltageLevel</name>
+-<?endif?>
+                                             <type>int</type>
+                                             <syntax>int</syntax>
+                                         </parameter>
+@@ -352,20 +340,12 @@
+                                 <syntax>uint32</syntax>
+                             </parameter>
+                             <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                 <name>GtcTotalFecCodeWords</name>
+-<?else?>
+-                                <name>TotalFecCodeWords</name>
+-<?endif?>
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+                             <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                 <name>GtcHecErrorCount</name>
+-<?else?>
+-                                <name>HecErrorCount</name>
+-<?endif?>
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+@@ -434,7 +414,6 @@
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                             <parameter>
+                                 <name>TO1Timer</name>
+                                 <type>unsignedInt</type>
+@@ -445,9 +424,7 @@
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+-<?endif?>
+                         </parameters>
+-<?ifndef WAN_MANAGER_UNIFICATION_ENABLED?>
+                         <objects>
+                             <object>
+                                 <name>RegistrationTimers</name>
+@@ -469,7 +446,6 @@
+                                 </parameters>
+                             </object>
+                         </objects>
+-<?endif?>
+                     </object>
+                     <object>
+                         <name>Gem</name>
+@@ -653,20 +629,12 @@
+                         </functions>
+                         <parameters>
+                             <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                 <name>BaselineMessageCount</name>
+-<?else?>
+-                                <name>RxBaseLineMessageCountValid</name>
+-<?endif?>
+                                 <type>int</type>
+                                 <syntax>int</syntax>
+                             </parameter>
+                             <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                 <name>ExtendedMessageCount</name>
+-<?else?>
+-                                <name>RxExtendedMessageCountValid</name>
+-<?endif?>
+                                 <type>int</type>
+                                 <syntax>int</syntax>
+                             </parameter>
+@@ -694,11 +662,7 @@
+                         </functions>
+                         <parameters>
+                             <parameter>
+-<?ifdef WAN_MANAGER_UNIFICATION_ENABLED?>
+                                 <name>ManagedEntityId</name>
+-<?else?>
+-                                <name>MeId</name>
+-<?endif?>
+                                 <type>unsignedInt</type>
+                                 <syntax>uint32</syntax>
+                             </parameter>
+Index: git/source/TR-181/include/gpon_apis.h
+===================================================================
+--- git.orig/source/TR-181/include/gpon_apis.h
++++ git/source/TR-181/include/gpon_apis.h
+@@ -148,7 +148,8 @@ _DML_PONMODE_ENUM
+     GPON,
+     XGPON,
+     NGPON2,
+-    XGPON2
++    XGPON2,
++    XGSPON
+ }
+ DML_PONMODE_ENUM;
+ 
+@@ -266,7 +267,6 @@ _REG_STATE_ENUM
+         O9
+ } REG_STATE_ENUM;
+ 
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+ typedef struct
+ _DML_REG_TIMER
+ {
+@@ -274,7 +274,6 @@ _DML_REG_TIMER
+     ULONG         TO2;
+ }
+ DML_REG_TIMER, *PDML_REG_TIMER;
+-#endif
+ 
+ typedef struct
+ _DML_PLOAM
+@@ -292,9 +291,7 @@ _DML_PLOAM
+     ULONG         	TO2Timer;
+ #endif
+     ULONG               LastFetchedTime;
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+     DML_REG_TIMER       RegistrationTimers;
+-#endif
+ }
+ DML_PLOAM, *PDML_PLOAM;
+ 
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_func.c
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_func.c
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_func.c
+@@ -1021,7 +1021,6 @@ ULONG GponPloam_GetParamStringValue(ANSC
+     return ret;
+ }
+ 
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+ BOOL GponPloamRegTmr_GetParamUlongValue(ANSC_HANDLE hInsContext,char* ParamName,ULONG* puLong)
+ {
+     BOOL ret = FALSE;
+@@ -1047,7 +1046,6 @@ BOOL GponPloamRegTmr_GetParamUlongValue(
+ 
+     return ret;
+ }
+-#endif
+ 
+ BOOL GponGem_IsUpdated(ANSC_HANDLE hInsContext)
+ {
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_func.h
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_func.h
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_func.h
+@@ -138,9 +138,7 @@ BOOL GponPloam_GetParamUlongValue(ANSC_H
+ 
+ ULONG GponPloam_GetParamStringValue(ANSC_HANDLE hInsContext,char* ParamName,char*   pValue,ULONG*  pUlSize);
+ 
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+ BOOL GponPloamRegTmr_GetParamUlongValue(ANSC_HANDLE hInsContext,char* ParamName,ULONG* puLong);
+-#endif
+ 
+ BOOL GponGem_IsUpdated(ANSC_HANDLE hInsContext);
+ 
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_hal.c
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_hal.c
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_hal.c
+@@ -63,7 +63,7 @@
+ 
+ #if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+ #define GPON_QUERY_PM    "Device.X_RDK_ONT.PhysicalMedia.1."
+-#define GPON_QUERY_GEM   "Device.X_RDK_ONT.GemStats.1."
++#define GPON_QUERY_GEM   "Device.X_RDK_ONT.Gem.1."
+ #define GPON_QUERY_VEIP  "Device.X_RDK_ONT.Veip.1."
+ #else
+ #define GPON_QUERY_PM    "Device.X_RDK_ONT.PhysicalMedia."
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_hal_param.c
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_hal_param.c
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_hal_param.c
+@@ -42,7 +42,7 @@ ANSC_STATUS gpon_hal_get_pm_index(char*
+ ANSC_STATUS gpon_hal_get_gem_index(char* ParamName, int* index)
+ {    
+ #if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+-    sscanf(ParamName,"Device.X_RDK_ONT.GemStats.%d.", index);
++    sscanf(ParamName,"Device.X_RDK_ONT.Gem.%d.", index);
+ #else
+     sscanf(ParamName,"Device.X_RDK_ONT.Gem.%d.", index);
+ #endif
+@@ -223,6 +223,12 @@ ANSC_STATUS Map_hal_dml_pm(DML_PHY_MEDIA
+             pPhyMedia->PonMode = NGPON2;
+             retStatus = ANSC_STATUS_SUCCESS;
+         }
++        else if (strstr(pValue,"XGSPON"))
++        {
++            pPhyMedia->PonMode = XGSPON;
++            retStatus = ANSC_STATUS_SUCCESS;
++        }
++
+     }
+     else if( strstr(ParamName, "Connector"))
+     {
+@@ -625,7 +631,6 @@ ANSC_STATUS Map_hal_dml_ploam(DML_PLOAM*
+             retStatus = ANSC_STATUS_SUCCESS;
+         }
+     }
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+     else if( strstr(ParamName, "RegistrationTimers"))
+     {
+         if( strstr(ParamName, "TO1"))
+@@ -639,7 +644,6 @@ ANSC_STATUS Map_hal_dml_ploam(DML_PLOAM*
+             retStatus = ANSC_STATUS_SUCCESS;
+         }
+     }
+-#endif
+     
+     if(retStatus == ANSC_STATUS_FAILURE)
+     {
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_data.c
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_data.c
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_data.c
+@@ -32,10 +32,21 @@ GPON_DML_DATA* GponMgrDml_GetData_locked
+ {
+     GPON_DML_DATA* pDmlData = GponMgrDml_GetData();
+ 
++    if (ijsonrpcbuginevent==1)
++    {
++        if (ijsonrpcbug==1)
++        {
++            ijsonrpcbuginevent=0;
++           CcspTraceInfo(("Mutex lock was already acquired. So skipping Event request to avoid race condition(deadlock situation)\n"));
++            return NULL;
++        }
++    }
++
+     if(pDmlData != NULL)
+     {
+         if(pthread_mutex_lock(&(pDmlData->mDataMutex)) == 0)
+         {
++	    ijsonrpcbug=1;
+             return pDmlData;
+         }
+     }
+@@ -47,6 +58,7 @@ void GponMgrDml_GetData_release(GPON_DML
+ {
+     if(pDmlData != NULL)
+     {
++	ijsonrpcbug=1;
+         pthread_mutex_unlock (&(pDmlData->mDataMutex));
+     }
+ }
+@@ -247,10 +259,9 @@ void GponMgrDml_SetDefaultPloam(DML_PLOA
+ #if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+         gponPloamData->TO1Timer = 0;
+         gponPloamData->TO2Timer = 0;
+-#else
++#endif
+         gponPloamData->RegistrationTimers.TO1 = 0;
+         gponPloamData->RegistrationTimers.TO2 = 0;
+-#endif
+         gponPloamData->LastFetchedTime = 0;
+     }    
+ }
+@@ -678,4 +689,4 @@ void Get_IPProvisioningMode(ULONG* puLon
+     }
+ 
+     freeifaddrs(ifaddr);
+-}
+\ No newline at end of file
++}
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_plugin_main.c
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_plugin_main.c
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_plugin_main.c
+@@ -360,9 +360,7 @@ int ANSC_EXPORT_API GponMgrDml_Init(ULON
+ 
+     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "GponPloam_GetParamUlongValue", GponPloam_GetParamUlongValue);
+     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "GponPloam_GetParamStringValue", GponPloam_GetParamStringValue);
+-#if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
+     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "GponPloamRegTmr_GetParamUlongValue", GponPloamRegTmr_GetParamUlongValue);
+-#endif
+ 
+     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "GponGem_Synchronize", GponGem_Synchronize);
+     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "GponGem_IsUpdated", GponGem_IsUpdated);
+Index: git/source/TR-181/middle_layer_src/gponmgr_dml_data.h
+===================================================================
+--- git.orig/source/TR-181/middle_layer_src/gponmgr_dml_data.h
++++ git/source/TR-181/middle_layer_src/gponmgr_dml_data.h
+@@ -26,11 +26,11 @@
+ #include "ansc_string_util.h"
+ #include "gpon_apis.h"
+ #include "gponmgr_controller.h"
+-
++#include "json_hal_client.h"
+ 
+ #define GPON_DATA_MAX_PM            2
+ #define GPON_DATA_MAX_GEM           32
+-#define GPON_DATA_MAX_VEIP          2
++#define GPON_DATA_MAX_VEIP          32
+ 
+ #define ONT_DATA_MAX_SERVICES       2
+ 
+@@ -189,4 +189,4 @@ ANSC_STATUS GponMgrDml_addVeip(DML_VEIP_
+ void Get_IPProvisioningMode(ULONG* puLong);
+ 
+ 
+-#endif  //_GPONMGR_DML_DATA_H
+\ No newline at end of file
++#endif  //_GPONMGR_DML_DATA_H
+

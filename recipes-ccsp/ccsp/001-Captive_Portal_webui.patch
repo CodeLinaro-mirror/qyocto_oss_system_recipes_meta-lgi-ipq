@@ -1,0 +1,27 @@
+From: Krishna Kumar A <krisa@qti.qualcomm.com>
+Date: Thu Oct 5 09:52:58 2023 +0530
+Subject: Fix for CaptivePortal Issue on Factory Reset. RCA: Captive Portal was not enabled on factory Reset, it must show at fresh boot/factory reset case. It was fixed by adding a syscfg entries and resolving failing conditional statements in scripts.
+Signed-off-by: Krishna Kumar A <krisa@qti.qualcomm.com>
+
+diff --git a/source/Styles/xb3/config/webgui.sh b/source/Styles/xb3/config/webgui.sh
+index 9962d81..bfde120 100755
+--- a/source/Styles/xb3/config/webgui.sh
++++ b/source/Styles/xb3/config/webgui.sh
+@@ -62,7 +62,7 @@ if [ -z $1 ] && [ ! -f /tmp/webuifwbundle ]; then
+     fi
+ fi
+ 
+-if [ "x$BOX_TYPE" != "xrpi" ] && [ "x$BOX_TYPE" != "xturris" ] && [ "x$BOX_TYPE" != "xemulator" ]; then
++if [ "x$BOX_TYPE" != "xrpi" ] && [ "x$BOX_TYPE" != "xturris" ] && [ "x$BOX_TYPE" != "xemulator" ] && [ "x$BOX_TYPE" != "xipq" ]; then
+ #upstreamed webgui_script_https_support.patch to Secure webui redirection as part of RDKB-42686.
+ mkdir -p /tmp/.webui/
+ ID="/tmp/trpfizyanrln"
+@@ -286,7 +286,7 @@ fi
+ 
+ if [ "$WIFIUNCONFIGURED" = "true" ]
+ then
+-	if [ "$NETWORKRESPONSEVALUE" = "204" ] && [ "$SET_CONFIGURE_FLAG" = "true" ]
++	if [ "$NETWORKRESPONSEVALUE" = "204" ] && [ "$SET_CONFIGURE_FLAG" = "true" ] || [ "$SET_CONFIGURE_FLAG" = "TRUE" ]
+ 	then
+ 		while : ; do
+ 		echo "WEBGUI : Waiting for PandM to initalize completely to set ConfigureWiFi flag"

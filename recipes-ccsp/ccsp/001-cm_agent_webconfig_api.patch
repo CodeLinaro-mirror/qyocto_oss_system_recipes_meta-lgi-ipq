@@ -1,0 +1,18 @@
+From: gokulraj <gokulraj@qti.qualcomm.com>
+Date: Tue May 28 16:18:01 2024 +0530
+Subject: Reason for change: Fix for undeclared variable in cm_agent_webconfig_api file
+Signed-off-by: gokulraj <gokulraj@qti.qualcomm.com>
+
+diff --git a/source/TR-181/middle_layer_src/cm_agent_webconfig_api.c b/source/TR-181/middle_layer_src/cm_agent_webconfig_api.c
+index e3783b8..6b84378 100644
+--- a/source/TR-181/middle_layer_src/cm_agent_webconfig_api.c
++++ b/source/TR-181/middle_layer_src/cm_agent_webconfig_api.c
+@@ -92,6 +92,7 @@ msgpack_unpack_return get_msgpack_unpack_status(char *decodedbuf, int size)
+ int LldMarkingRules_Enable( cmagentdoc_t* gd )
+ {
+     char LLDEnableBuf[16] = {0};
++    char LLDENABLE[16] = {0};
+     if(gd!=NULL)
+     {
+         if(!syscfg_get(NULL, LLDENABLE, LLDEnableBuf, sizeof(LLDEnableBuf)))
+

@@ -1,0 +1,55 @@
+From: Gousiga Dharmalingam <gdharmal@qti.qualcomm.com>
+Date: Tue Jan 17 01:42:03 2023 +0530
+Subject: Dynamic Bridge enablement with VLANID
+Signed-off-by: Gousiga Dharmalingam <gdharmal@qti.qualcomm.com>
+
+diff --git a/source/TR-181/board_sbapi/cosa_ethernet_apis.c b/source/TR-181/board_sbapi/cosa_ethernet_apis.c
+index 348f78f..86a3e2f 100755
+--- a/source/TR-181/board_sbapi/cosa_ethernet_apis.c
++++ b/source/TR-181/board_sbapi/cosa_ethernet_apis.c
+@@ -616,6 +616,8 @@ COSA_DML_IF_STATUS getIfStatus(const PUCHAR name, struct ifreq *pIfr)
+ #define ETHWAN_DEF_INTF_NAME "eth4"
+ #elif defined (INTEL_PUMA7)
+ #define ETHWAN_DEF_INTF_NAME "nsgmii0"
++#elif defined(_PLATFORM_IPQ807x)
++#define ETHWAN_DEF_INTF_NAME "eth4"
+ #elif defined (_PLATFORM_TURRIS_)
+ #define ETHWAN_DEF_INTF_NAME "eth2"
+ #else
+diff --git a/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_ext_arm.h b/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_ext_arm.h
+index 02da05d..e64cd8e 100644
+--- a/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_ext_arm.h
++++ b/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_ext_arm.h
+@@ -40,19 +40,24 @@
+ #define COSA_ETH_INT_SYSCFG_NAMESPACE "CosaEthInt"
+ #define COSA_ETH_INT_ID_SYSCFG_NAMESPACE COSA_ETH_INT_SYSCFG_NAMESPACE"IDs"
+ 
++#define SWITCH_PORT_0_NAME "eth1"
++#define SWITCH_PORT_1_NAME "eth2"
++#define SWITCH_PORT_2_NAME "eth3"
++#define SWITCH_PORT_3_NAME "eth4"
++
+ // Original Code Assumed Four Physical Ethernet Ports. Set to that for backwards compatibility.
+ #if ! (defined (ETH_2_PORTS) || defined (ETH_3_PORTS) || defined (ETH_4_PORTS) || defined (ETH_5_PORTS) || defined (ETH_6_PORTS) || defined (ETH_8_PORTS))
+ #define ETH_4_PORTS
+ #endif
+ 
+-#define SWITCH_PORT_0_NAME "sw_1"
+-#define SWITCH_PORT_1_NAME "sw_2"
+-#define SWITCH_PORT_2_NAME "sw_3"
+-#define SWITCH_PORT_3_NAME "sw_4"
+-#define SWITCH_PORT_4_NAME "sw_5"
+-#define SWITCH_PORT_5_NAME "sw_6"
+-#define SWITCH_PORT_6_NAME "sw_7"
+-#define SWITCH_PORT_7_NAME "sw_8"
++#define SWITCH_PORT_0_NAME "eth1"
++#define SWITCH_PORT_1_NAME "eth2"
++#define SWITCH_PORT_2_NAME "eth3"
++#define SWITCH_PORT_3_NAME "eth4"
++#define SWITCH_PORT_4_NAME "eth5"
++#define SWITCH_PORT_5_NAME "eth6"
++#define SWITCH_PORT_6_NAME "eth7"
++#define SWITCH_PORT_7_NAME "eth8"
+ 
+ #define SWITCH_PORT_EWAN_NAME "ewan"
+ #define SWITCH_PORT_CM_NAME "cmwan"

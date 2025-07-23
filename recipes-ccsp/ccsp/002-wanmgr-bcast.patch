@@ -1,0 +1,18 @@
+From: prasathr <prasathr@qti.qualcomm.com>
+Date: Wed Oct 26 18:55:58 2022 +0530
+Subject: [recipes-ccsp] changing the size of bcast to strlen
+Signed-off-by: prasathr <prasathr@qti.qualcomm.com>
+
+Index: git/source/WanManager/wanmgr_net_utils.c
+===================================================================
+--- git.orig/source/WanManager/wanmgr_net_utils.c
++++ git/source/WanManager/wanmgr_net_utils.c
+@@ -1680,7 +1680,7 @@ int WanManager_GetBCastFromIpSubnetMask(
+    ip.s_addr = inet_addr(inIpStr);
+    subnetMask.s_addr = inet_addr(inSubnetMaskStr);
+    bCast.s_addr = ip.s_addr | ~subnetMask.s_addr;
+-   strncpy(outBcastStr, inet_ntoa(bCast),strlen(inet_ntoa(bCast))+1);
++   strlcpy(outBcastStr, inet_ntoa(bCast),strlen(inet_ntoa(bCast))+1);
+ 
+    return ret;
+ }

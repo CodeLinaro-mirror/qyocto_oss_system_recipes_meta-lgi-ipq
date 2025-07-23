@@ -1,0 +1,54 @@
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Mon Apr 14 13:07:45 2025 +0530
+Subject: [recipes-ccsp] OFW enablement
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/dhcp_client_utils/dhcpv4_client_utils.c
+===================================================================
+--- git.orig/source/dhcp_client_utils/dhcpv4_client_utils.c
++++ git/source/dhcp_client_utils/dhcpv4_client_utils.c
+@@ -136,7 +136,7 @@ static int prepare_dhcp125_optvalue(char
+         if ((len > 0xFF) || !verifyBufferSpace(length, opt_len, 2 + 2 + (2 * len))) {
+             return -1;
+         }
+-        opt_len += sprintf(options + opt_len, "%02x%02x", subopt, len);
++        opt_len += snprintf(options + opt_len, sizeof(options) - opt_len, "%02x%02lx", subopt, len);
+         opt_len = writeTOHexFromAscii(options, length, opt_len, CONFIG_VENDOR_ID);
+     }
+     /*
+@@ -152,7 +152,7 @@ static int prepare_dhcp125_optvalue(char
+             if ((len > 0xFF) || !verifyBufferSpace(length, opt_len, 2 + 2 + (2 * len))) {
+               return -1;
+         }
+-            opt_len += sprintf(options + opt_len, "%02x%02x", subopt, len);
++            opt_len += snprintf(options + opt_len, sizeof(options) - opt_len, "%02x%02lx", subopt, len);
+             opt_len = writeTOHexFromAscii(options, length, opt_len, buf);
+         }
+     }
+@@ -174,7 +174,7 @@ static int prepare_dhcp125_optvalue(char
+             if ((len > 0xFF) || !verifyBufferSpace(length, opt_len, 2 + 2 + (2 * len))) {
+               return -1;
+         }
+-            opt_len += sprintf(options + opt_len, "%02x%02x", subopt, len);
++            opt_len += snprintf(options + opt_len, sizeof(options) - opt_len, "%02x%02lx", subopt, len);
+             opt_len = writeTOHexFromAscii(options, length, opt_len, buf);
+         }
+     }
+@@ -196,7 +196,7 @@ static int prepare_dhcp125_optvalue(char
+             if ((len > 0xFF) || !verifyBufferSpace(length, opt_len, 2 + 2 + (2 * len))) {
+                 return -1;
+             }
+-            opt_len += sprintf(options + opt_len, "%02x%02x", subopt, len);
++            opt_len += snprintf(options + opt_len, sizeof(options) - opt_len, "%02x%02lx", subopt, len);
+             opt_len = writeTOHexFromAscii(options, length, opt_len, buf);
+         }
+     }
+@@ -206,7 +206,7 @@ static int prepare_dhcp125_optvalue(char
+         return -1;
+     }
+     len = strlen(options);
+-    snprintf(options_125,length,"%s%02x%s",duid,(len/2),options);
++    snprintf(options_125,length,"%s%02lx%s",duid,(len/2),options);
+     return 0;
+ }
+ 

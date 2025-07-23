@@ -1,0 +1,44 @@
+From: gokulraj <gokulraj@qti.qualcomm.com>
+Date: Tue Jun 18 23:35:23 2024 +0530
+Subject: [recipe-ccsp] Fix for martian console flooding
+Signed-off-by: gokulraj <gokulraj@qti.qualcomm.com>
+
+diff --git a/scripts/oemhooks.sh b/scripts/oemhooks.sh
+index d9f7dbf..fed215a 100755
+--- a/scripts/oemhooks.sh
++++ b/scripts/oemhooks.sh
+@@ -23,7 +23,12 @@ if [ -f /etc/device.properties ];then
+ source /etc/device.properties
+ fi
+ 
+-SELFHEAL_TYPE="BASE"
++case $BOX_TYPE in
++    "ipq") SELFHEAL_TYPE="SYSTEMD";;
++    *)
++        echo_t "RDKB_SELFHEAL : ERROR: Unknown BOX_TYPE '$BOX_TYPE', using SELFHEAL_TYPE='BASE'"
++        SELFHEAL_TYPE="BASE";;
++esac
+ 
+ case $1 in 
+     "CCSP_WIFI_HUNG")
+diff --git a/scripts/task_health_monitor.sh b/scripts/task_health_monitor.sh
+index 361969e..566dcfe 100644
+--- a/scripts/task_health_monitor.sh
++++ b/scripts/task_health_monitor.sh
+@@ -330,7 +330,12 @@ else
+     CONSOLE_LOG="/rdklogs/logs/Consolelog.txt.0"
+ fi
+ 
+-SELFHEAL_TYPE="BASE"
++case $BOX_TYPE in
++    "ipq") SELFHEAL_TYPE="SYSTEMD";;
++    *)
++        echo_t "RDKB_SELFHEAL : ERROR: Unknown BOX_TYPE '$BOX_TYPE', using SELFHEAL_TYPE='BASE'"
++        SELFHEAL_TYPE="BASE";;
++esac
+ 
+ CCSP_ERR_NOT_CONNECT=190
+ CCSP_ERR_TIMEOUT=191
+-- 
+2.17.1
+
