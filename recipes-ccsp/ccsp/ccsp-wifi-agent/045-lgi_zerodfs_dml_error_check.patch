@@ -1,0 +1,30 @@
+From 46261cf1fe173db14ffcf1faa0b2df3094972911 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Tue, 15 Jul 2025 12:15:18 +0530
+Subject: [PATCH] [meta-lgi-ipq-internal] Zero DFS support for LGI
+
+Reason for change: Compile the DML code for
+set/get ZeroDFS. DML set should throw error
+if ZeroDFS is set to non supported radio/region.
+
+Change-Id: Ia967f079306d52c12140c5ca29c108c3d5d5d23b
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -6497,8 +6497,11 @@ ZeroWaitDFS_SetParamBoolValue
+         {
+               CcspTraceError(("No ZWDFS for 2G4 \n"));
+               return FALSE;
+-        }	
+-        wifi_setZeroDFSState(wlanIndex,bValue,true);
++        }
++        if (wifi_setZeroDFSState(wlanIndex,bValue,true) != RETURN_OK) {
++            CcspTraceError(("Unable to set ZWDFS \n"));
++            return FALSE;
++        }
+         pWifiRadioZeroWaitDFS->Enable = bValue;
+     }
+ 
