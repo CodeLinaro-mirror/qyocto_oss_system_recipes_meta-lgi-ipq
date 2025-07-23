@@ -1,0 +1,18 @@
+From: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+Date: Thu Nov 17 17:00:27 2022 +0530
+Subject: [recipes-ccsp] Changes for maxstation
+Signed-off-by: Sarath Babu Shanmugam <ssarathb@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index b8a7e94..9001eea 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -1288,7 +1288,7 @@ CosaDmlWiFiApGetCfg
+ 
+         pCfg->WmmNoAck      = 123;
+         pCfg->MulticastRate = 123;
+-        pCfg->BssMaxNumSta  = 128;
++        pCfg->BssMaxNumSta  = 512;
+         pCfg->BssCountStaAsCpe  = TRUE;
+         pCfg->BssHotSpot    = TRUE;
+ 

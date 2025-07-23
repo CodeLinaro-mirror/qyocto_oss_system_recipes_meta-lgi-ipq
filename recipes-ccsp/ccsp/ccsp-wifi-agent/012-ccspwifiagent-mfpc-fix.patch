@@ -1,0 +1,25 @@
+From: Prasanna Krishnan P <prasp@qti.qualcomm.com>
+Date: Mon May 22 18:20:34 2023 +0530
+Subject: Fix for ApManagementFramePowerControl
+Signed-off-by: Prasanna Krishnan P <prasp@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 217e9f7..35fda79 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -27628,6 +27628,7 @@ ANSC_STATUS wifiRadioVapInfoValidation(UINT vapIndex, wifi_vap_info_t *pWifiVapI
+         return ANSC_STATUS_FAILURE;
+     }
+ 
++#if !defined(_PLATFORM_IPQ_)
+     /*ManagementFramePowerControl*/
+     if(pWifiVapInfo->u.bss_info.mgmtPowerControl > 0)
+     {
+@@ -27640,6 +27641,7 @@ ANSC_STATUS wifiRadioVapInfoValidation(UINT vapIndex, wifi_vap_info_t *pWifiVapI
+     {
+         pWifiVapInfo->u.bss_info.mgmtPowerControl = -20;
+     }
++#endif
+ 
+     /*EncryptionMethod*/
+     setCount = 0;

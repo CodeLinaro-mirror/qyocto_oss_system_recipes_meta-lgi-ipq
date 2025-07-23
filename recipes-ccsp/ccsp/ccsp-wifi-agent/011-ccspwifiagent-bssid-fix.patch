@@ -1,0 +1,46 @@
+From: gokulraj <gokulraj@qti.qualcomm.com>
+Date: Fri Apr 28 18:57:54 2023 +0530
+Subject: WIFI Logger errors fixed
+Signed-off-by: gokulraj <gokulraj@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 28c1cbc..548231c 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -14134,7 +14134,8 @@ Security_SetParamStringValue
+                     ERR_CHK(rc);
+                     return FALSE;
+                }
+-		is_hal_sae = 2;
++	       vapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_psk;
++	       //is_hal_sae = 2;
+                 pWifiApSec->isSecChanged = TRUE;
+ 
+ #if defined (FEATURE_SUPPORT_EASYMESH_CONTROLLER)
+@@ -14260,7 +14261,8 @@ Security_SetParamStringValue
+            ERR_CHK(rc);
+            return FALSE;
+         }
+-	is_hal_sae = 1;
++	vapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
++	//is_hal_sae = 1;  handled as key type for set operation
+         pWifiApSec->isSecChanged = TRUE;
+ #endif
+         return TRUE;
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 4f7a09c..72df328 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -17563,6 +17563,12 @@ CosaDmlWiFiSsidGetSinfo
+ 
+     snprintf(pInfo->Name, sizeof(pInfo->Name), "%s", wifiVapInfo->vap_name);
+ 
++    if ((wifiVapInfo->u.bss_info.bssid[0] == '\0')&&(wifiVapInfo->u.bss_info.bssid[1] == '\0')&&(wifiVapInfo->u.bss_info.bssid[2] == '\0')&&(wifiVapInfo->u.bss_info.bssid[3] == '\0')&&(wifiVapInfo->u.bss_info.bssid[4] == '\0')&&(wifiVapInfo->u.bss_info.bssid[5] == '\0'))
++    {
++           CcspWifiTrace(("RDK_LOG_ERROR, %s BSSID is empty for wlanIndex:%d\n", __FUNCTION__, wlanIndex));
++           return ANSC_STATUS_FAILURE;
++    }
++
+     memcpy(pInfo->BSSID, wifiVapInfo->u.bss_info.bssid, sizeof(pInfo->BSSID));
+     memcpy(pInfo->MacAddress, wifiVapInfo->u.bss_info.bssid, sizeof(pInfo->MacAddress));
+ 

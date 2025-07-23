@@ -1,0 +1,33 @@
+From: rajka <rajka@qti.qualcomm.com>
+Date: Mon Jun 26 14:37:46 2023 +0530
+Subject: Radio enable/disable each vap fix
+Signed-off-by: rajka <rajka@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 5390f00..b3232ed 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -13487,6 +13487,7 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+               CcspWifiEventTrace(("RDK_LOG_NOTICE, WiFi radio %s is set to DOWN\n ",pCfg->Alias));
+               CcspWifiTrace(("RDK_LOG_WARN,RDKB_WIFI_CONFIG_CHANGED : WiFi radio %s is set to DOWN \n ",pCfg->Alias));
+               CcspTraceInfo(("WIFI_RADIO_%d_DISABLED \n", radioIndex));
++		wifi_setRadioEnable(radioIndex, FALSE);
+               t2_event_d("WIFI_INFO_2GRadio_Down", 1);
+         }
+         
+@@ -13495,6 +13496,7 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+               CcspWifiEventTrace(("RDK_LOG_NOTICE, WiFi radio %s is set to DOWN\n ",pCfg->Alias));
+               CcspWifiTrace(("RDK_LOG_WARN,RDKB_WIFI_CONFIG_CHANGED : WiFi radio %s is set to DOWN \n ",pCfg->Alias));
+               CcspTraceInfo(("WIFI_RADIO_%d_DISABLED \n", radioIndex));
++	      wifi_setRadioEnable(radioIndex, FALSE);
+               t2_event_d("WIFI_INFO_5GRadio_Down", 1);
+         }
+ 
+@@ -13503,6 +13505,7 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+               CcspWifiEventTrace(("RDK_LOG_NOTICE, WiFi radio %s is set to DOWN\n ",pCfg->Alias));
+               CcspWifiTrace(("RDK_LOG_WARN,RDKB_WIFI_CONFIG_CHANGED : WiFi radio %s is set to DOWN \n ",pCfg->Alias));
+               CcspTraceInfo(("WIFI_RADIO_%d_DISABLED \n", radioIndex));
++	      wifi_setRadioEnable(radioIndex, FALSE);
+               t2_event_d("WIFI_INFO_6GRadio_Down", 1);
+         }
+ 	

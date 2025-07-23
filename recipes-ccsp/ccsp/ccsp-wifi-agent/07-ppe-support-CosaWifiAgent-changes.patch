@@ -1,0 +1,67 @@
+From: Sriraaman C <sriraama@qti.qualcomm.com>
+Date: Wed Feb 15 00:04:25 2023 +0530
+Subject: Ppe support in Ccsp Wifi Agent
+Signed-off-by: Sriraaman C <sriraama@qti.qualcomm.com>
+
+diff --git a/config-atom/TR181-WiFi-USGv2.XML b/config-atom/TR181-WiFi-USGv2.XML
+index 840d67b..b76c3a7 100644
+--- a/config-atom/TR181-WiFi-USGv2.XML
++++ b/config-atom/TR181-WiFi-USGv2.XML
+@@ -1326,7 +1326,14 @@ INSTMSMT_PH2 -->
+                             <type>unsignedInt</type>
+                             <syntax>uint32</syntax>
+                             <writable>false</writable>
+-                        </parameter>
++                      </parameter>
++                        <parameter>
++                            <name>ppe_vp_mode</name>
++                            <type>string(256)</type>
++                            <syntax>string</syntax>
++                            <writable>true</writable>
++                       </parameter>
++
+                         <parameter>
+                             <name>X_COMCAST_COM_IGMPSnoopingEnable</name>
+                             <type>boolean</type>
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 815bcd9..dd64118 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -3235,7 +3235,22 @@ Radio_GetParamStringValue
+             return 1;
+         }
+     }
++    if (strcmp(ParamName, "ppe_vp_mode") == 0)
++    {
++	UINT wlanIndex = pWifiRadio->Radio.Cfg.InstanceNumber-1;
++	char buf[1024] = {0};
++        if(wifi_getPpeVpMode(wlanIndex,buf) == 0)
++            {
++                rc = strcpy_s(pValue, *pUlSize, buf);
++                ERR_CHK(rc);
++                CcspTraceInfo(("%s Radio %d has ppe_vp_mode - %s  \n", __FUNCTION__,radioIndex,pValue));
++            }
++        else
++            {
++                CcspTraceError(("%s:%d wifi_getPpeVpMode returning Error \n",__func__, __LINE__));
++            }
+ 
++    }
+     if (strcmp(ParamName, "PossibleChannels") == 0)
+     {
+         UINT wlanIndex = pWifiRadio->Radio.Cfg.InstanceNumber-1;
+@@ -5188,6 +5203,14 @@ Radio_SetParamStringValue
+         AnscCopyString( pWifiRadioFull->Cfg.X_RDK_DCS_Channels_Exclude, pString );
+         return TRUE;
+     }
++    if (strcmp(ParamName, "ppe_vp_mode") == 0)
++    {
++        UINT wlanIndex = pWifiRadioFull->Cfg.InstanceNumber - 1;
++
++        wifi_setPpeVpMode(wlanIndex, pString);
++        return TRUE;
++
++    }
+ 
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return FALSE;

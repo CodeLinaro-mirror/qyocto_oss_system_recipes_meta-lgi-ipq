@@ -1,0 +1,17 @@
+From: gokulraj <gokulraj@qti.qualcomm.com>
+Date: Wed Oct 18 14:34:53 2023 +0530
+Subject: Issue: MFP config value not reset to default value after Factory Reset
+Signed-off-by: gokulraj <gokulraj@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index f49cec7..06b85e9 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -8419,6 +8419,7 @@ CosaDmlWiFiFactoryReset
+         // It is neccessary to first recreate the config
+         // from the defaults and next we will override them with the Platform specific data
+         wifi_createInitialConfigFiles();
++	CosaDmlWiFi_GetFeatureMFPConfigValue(&FeatureMFPConfig );
+ 
+         // These are the values PSM values that were generated from the ARM intel db
+         // modidify current configuration

@@ -1,0 +1,31 @@
+From: rajka <rajka@qti.qualcomm.com>
+Date: Wed Sep 13 12:22:36 2023 +0530
+Subject: fix for ccsp wifi agent crash when event markers are enabled
+Signed-off-by: rajka <rajka@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/wifi_monitor.c b/source/TR-181/sbapi/wifi_monitor.c
+index 7d1c79a..aaeb41f 100644
+--- a/source/TR-181/sbapi/wifi_monitor.c
++++ b/source/TR-181/sbapi/wifi_monitor.c
+@@ -2670,6 +2670,7 @@ int upload_client_debug_stats(void *arg)
+             phase++;
+             return TIMER_TASK_CONTINUE;
+         } else if (phase == 2) {
++	#if !defined(_PLATFORM_IPQ_)
+                 if(phase_sta == 0){
+                     sta_map = g_monitor_module.bssid_data[apIndex].sta_map;
+                     sta = hash_map_get_first(sta_map);
+@@ -2692,11 +2693,13 @@ int upload_client_debug_stats(void *arg)
+                     }
+                     sta = hash_map_get_next(sta_map, sta);
+                     phase_fp = 0;
++		    
+                     if(sta != NULL){
+                         phase_sta++;
+                         return TIMER_TASK_CONTINUE;
+                     }
+                 }
++	#endif
+                 phase++;
+                 phase_sta=0;
+                 return TIMER_TASK_CONTINUE;
