@@ -1,0 +1,92 @@
+From 0d9e5af685e4cbc8cd689be34bfa9fd36515cdfd Mon Sep 17 00:00:00 2001
+From: Robin Rajamony <rrajamon@qti.qualcomm.com>
+Date: Sun, 29 Jun 2025 20:56:58 +0530
+Subject: [PATCH] [Description] : [LGI] Bridge mode support [Fix Description] :
+     - Added _COSA_QCA_ARM_ flag to handle bridge mode events.     - Handled
+ bridge/router mode events in utopia_init script.     - Installed meshAgent
+ service file to rootfs as it is needed by plume_init script.
+
+Change-Id: Ic649cc3eb7dd35b0bdb1a0fb77184f437a594bfd
+Signed-off-by: Robin Rajamony <rrajamon@qti.qualcomm.com>
+
+Index: git/source-arm/TR-181/board_sbapi/cosa_x_cisco_com_devicecontrol_apis.c
+===================================================================
+--- git.orig/source-arm/TR-181/board_sbapi/cosa_x_cisco_com_devicecontrol_apis.c
++++ git/source-arm/TR-181/board_sbapi/cosa_x_cisco_com_devicecontrol_apis.c
+@@ -4029,6 +4029,7 @@ parameterValStruct_t valCommit1[] = {
+             } 
+  #endif
+ 
++    #ifndef _COSA_QCA_ARM_
+ 	// All the cases Radio should get update since transition will happen during full - psedo - router
+            {
+                 parameterValStruct_t resetRadio[] = {{"Device.WiFi.X_CISCO_COM_ResetRadios", "true", ccsp_boolean}};
+@@ -4052,6 +4053,7 @@ parameterValStruct_t valCommit1[] = {
+                     faultParam = NULL;
+                 }
+             }
++    #endif
+         }
+ 
+         curticket++;
+@@ -4565,17 +4567,24 @@ CosaDmlLanMngm_SetConf(ULONG ins, PCOSA_
+         
+         //Bridge mode has changed, so we need to report the change and toggle wifi accordingly
+         //TODO: move this to a thread
+-#ifdef _XF3_PRODUCT_REQ_
++#if defined(_XF3_PRODUCT_REQ_) || defined(_COSA_QCA_ARM_)
+         int bEnable;
+ #endif
+         
+         if(bridge_info.mode == BRIDGE_MODE_OFF)
+         {
+             syslog_systemlog("Local Network", LOG_NOTICE, "Status change: IP %s mask %s", lan.ipaddr, lan.netmask);
+-            #ifdef _XF3_PRODUCT_REQ_            
++            #if defined(_XF3_PRODUCT_REQ_) || defined(_COSA_QCA_ARM_)
+                 bEnable = 0;
+             #endif
+         }
++        else if(bridge_info.mode == BRIDGE_MODE_STATIC)
++        {
++            syslog_systemlog("Local Network", LOG_NOTICE, "Status change: Bridge static mode");
++            #ifdef _COSA_QCA_ARM_       
++                bEnable = 2;
++            #endif
++        }
+         else
+         {
+             syslog_systemlog("Local Network", LOG_NOTICE, "Status change: Bridge mode");
+@@ -4583,15 +4592,32 @@ CosaDmlLanMngm_SetConf(ULONG ins, PCOSA_
+             // stop lan when it is bridge mode
+ 	    // gw_prov will decicde the lan/bridge mode based on the order of predence.
+ #endif
+-#ifdef _XF3_PRODUCT_REQ_
++#if defined(_XF3_PRODUCT_REQ_) || defined(_COSA_QCA_ARM_)
+             bEnable = 3;
+         }
+ 
+         char buf[7] = {0};
+         snprintf(buf,sizeof(buf),"%d",bEnable);
++        syscfg_set_commit(NULL, "bridge_mode", buf);
+         openCommonSyseventConnection();
+         sysevent_set(commonSyseventFd, commonSyseventToken, "bridge_mode",buf,0);
+         configBridgeMode(bEnable);
++        if(bridge_info.mode == BRIDGE_MODE_OFF)
++        {
++            CcspTraceWarning(("Set lan-start and bridge-stop for Router mode\n"));
++            sysevent_set(commonSyseventFd, commonSyseventToken, "lan-start",NULL,0);
++            sysevent_set(commonSyseventFd, commonSyseventToken, "bridge-stop",NULL,0);
++        }
++        else if(bridge_info.mode == BRIDGE_MODE_STATIC)
++        {
++            CcspTraceWarning(("Set lan-stop and bridge-start for Bridge mode\n"));
++            sysevent_set(commonSyseventFd, commonSyseventToken, "lan-stop",NULL,0);
++            sysevent_set(commonSyseventFd, commonSyseventToken, "bridge-start",NULL,0);
++        }
++        else
++        {
++            CcspTraceWarning(("No event set for bridge-full mode\n"));
++        }
+ #else
+             //bEnable = 1;
+         }

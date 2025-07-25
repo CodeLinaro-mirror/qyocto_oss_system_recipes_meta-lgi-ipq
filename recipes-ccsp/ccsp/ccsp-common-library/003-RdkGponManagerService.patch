@@ -1,0 +1,23 @@
+From 0a73baac64e39552c8f9134af11229a862e60b11 Mon Sep 17 00:00:00 2001
+From: Harini Pavithra Elangovan <helangov@qti.qualcomm.com>
+Date: Fri, 16 May 2025 17:17:15 +0530
+Subject: [PATCH] recipes-ccsp: RdkGponmanager.service
+
+Added changes to enable the Rdkgponmanager.service to start
+
+Change-Id: I2e1ede5f858e23205a1001c2e004a1836d3fe260
+Signed-off-by: Harini Pavithra Elangovan <helangov@qti.qualcomm.com>
+
+Index: git/systemd_units/RdkGponManager.service
+===================================================================
+--- git.orig/systemd_units/RdkGponManager.service
++++ git/systemd_units/RdkGponManager.service
+@@ -27,7 +27,7 @@ Type=forking
+ Environment="Subsys=eRT."
+ Environment="LOG4C_RCPATH=/etc"
+ EnvironmentFile=/etc/device.properties
+-WorkingDirectory=/usr/rdk/gponmanager
++# WorkingDirectory=/usr/rdk/gponmanager
+ ExecStart=/usr/bin/GponManager -subsys $Subsys
+ ExecStop=/bin/sh -c 'echo "`date`: Stopping/Restarting GponManager" >> ${PROCESS_RESTART_LOG}'
+ Restart=always

@@ -1,0 +1,20 @@
+From 216af1a4078334305fffdfbf553009ff5651f1cf Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Tue, 20 May 2025 11:41:08 +0530
+Subject: [PATCH] [meta-lgi-ipq] LAN & firewall bringup
+
+Change-Id: I094b61b4ebcc0b7ce29ca83d9baaa09a95ece222
+
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -3084,7 +3084,7 @@ Radio_GetParamStringValue
+     PCOSA_DATAMODEL_WIFI            pMyObject     = (PCOSA_DATAMODEL_WIFI)g_pCosaBEManager->hWifi;
+     errno_t                         rc            = -1;
+     
+-    #if !defined(_XB6_PRODUCT_REQ_) || defined(_COSA_BCM_MIPS_)
++    #if !defined(_XB6_PRODUCT_REQ_) || defined(_COSA_BCM_MIPS_) || defined(_COSA_QCA_ARM_)
+         int radioIndex=pWifiRadio->Radio.Cfg.InstanceNumber - 1;
+     #endif
+     /* check the parameter name and return the corresponding value */

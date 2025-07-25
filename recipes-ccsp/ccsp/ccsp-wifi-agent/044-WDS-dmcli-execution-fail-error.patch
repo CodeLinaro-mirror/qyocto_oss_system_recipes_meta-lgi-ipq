@@ -1,0 +1,37 @@
+From 779d3e93ca1c27a3138fa9ef7ab29d34a24a6f40 Mon Sep 17 00:00:00 2001
+From: nirmrame <nirmrame@qti.qualcomm.com>
+Date: Thu, 10 Jul 2025 16:20:37 +0530
+Subject: [PATCH] [recipes-ccsp] Resolve execution failure issue when enabling
+ WDS via dmcli
+
+Reason for change:Fixed repeated execution failure occurring after enabling
+WDS using dmcli.
+
+Change-Id: I561555ca7c06ca1d9a60876e36bebb8611ed6c6d
+Signed-off-by: nirmrame <nirmrame@qti.qualcomm.com>
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 1827108..7b341ca 100755
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -101,6 +101,8 @@ extern ULONG g_currentBsUpdate;
+ # define MAX_BUF_SIZE 256
+ # define _PLATFORM_IPQ9574_AL06 "RDP476"
+
++#define RETURN_WDS_NO_CHANGE 3
++
+ extern void* g_pDslhDmlAgent;
+ extern int gChannelSwitchingCount;
+ extern BOOL isWifiApplyLibHostapRunning;
+@@ -16641,7 +16643,10 @@ QTI_AdvFeature_SetParamStringValue
+       CcspTraceInfo(("\n %s  sucessfull value : %s ", __func__, pString));
+       strlcpy(input, pString, sizeof(input));
+       ret = qca_wifi_handle_adv_configs(pString, vap_ids, ssid);
+-      if(ret < 0) {
++      if(ret == RETURN_WDS_NO_CHANGE) {
++          return TRUE;
++      }
++      else if(ret != 0) {
+           return FALSE;
+       }
+       wifi_vap_info_t *wifiVapInfo = NULL;

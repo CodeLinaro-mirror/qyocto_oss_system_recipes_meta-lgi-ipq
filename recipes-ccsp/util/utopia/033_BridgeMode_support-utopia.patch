@@ -1,0 +1,36 @@
+From 0d9e5af685e4cbc8cd689be34bfa9fd36515cdfd Mon Sep 17 00:00:00 2001
+From: Robin Rajamony <rrajamon@qti.qualcomm.com>
+Date: Sun, 29 Jun 2025 20:56:58 +0530
+Subject: [PATCH] [Description] : [LGI] Bridge mode support [Fix Description] :
+     - Added _COSA_QCA_ARM_ flag to handle bridge mode events.     - Handled
+ bridge/router mode events in utopia_init script.     - Installed meshAgent
+ service file to rootfs as it is needed by plume_init script.
+
+Change-Id: Ic649cc3eb7dd35b0bdb1a0fb77184f437a594bfd
+Signed-off-by: Robin Rajamony <rrajamon@qti.qualcomm.com>
+
+Index: git/source/scripts/init/system/utopia_init.sh
+===================================================================
+--- git.orig/source/scripts/init/system/utopia_init.sh
++++ git/source/scripts/init/system/utopia_init.sh
+@@ -707,9 +707,17 @@ if [ "$MODEL_NUM" = "DPC3939B" ] || [ "$
+ 	echo_t "[utopia][init] started dropbear process"
+ 	/etc/utopia/service.d/service_sshd.sh sshd-start &
+ #TODO: Need to replaced once the sky version 2 code is available
+-sysevent set lan-start 0
+-sysevent set bridge-stop 0
+-sysevent set bridge_mode 0
++bridge_mode="$(syscfg get bridge_mode)"
++if [ "$bridge_mode" = "0" ]; then
++    sysevent set lan-start 0
++    sysevent set bridge-stop 0
++    sysevent set bridge_mode 0
++    sysevent set dhcp_server-resync 0
++elif [ "$bridge_mode" = "2" ]; then
++    sysevent set bridge_mode 2
++    sysevent set lan-stop
++    sysevent set bridge-start
++fi
+ sysevent set dhcp_server-resync 0
+ sysevent set ethwan-initialized 1
+ syscfg set eth_wan_enabled true

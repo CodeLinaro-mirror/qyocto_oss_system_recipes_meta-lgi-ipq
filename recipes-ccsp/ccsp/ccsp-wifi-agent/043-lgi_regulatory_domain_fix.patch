@@ -1,0 +1,22 @@
+From becb98bcc63277da536bdc705673a5a06de1185a Mon Sep 17 00:00:00 2001
+From: prasp <prasp@qti.qualcomm.com>
+Date: Mon, 9 Jun 2025 19:50:31 +0530
+Subject: [PATCH] [recipes-ccsp]: Fix for Regulatory Domain datamodel not
+ working in LGI
+
+Change-Id: I93f7b1a79c57b0e1dc38757abb60319714861cae
+Signed-off-by: prasp <prasp@qti.qualcomm.com>
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 8a50caf..01b5bfc 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -28397,6 +28397,8 @@ ANSC_STATUS radioGetCfgUpdateFromHalToDml(UINT wlanIndex, PCOSA_DML_WIFI_RADIO_C
+         wifi_getRadioCountryCode(wlanIndex, pCfg->RegulatoryDomain);
+     #endif
+ 
++    snprintf(pCfg->RegulatoryDomain, sizeof(pCfg->RegulatoryDomain), "%s", wifiCountryMap[countryCode].countryStr);
++
+     ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s SupportedDataTransmitRates : %s RegulatoryDomain : %s\n", __FUNCTION__, pCfg->SupportedDataTransmitRates, pCfg->RegulatoryDomain);
+ 
+     pCfg->bEnabled = pWifiRadioOperParam->enable;
