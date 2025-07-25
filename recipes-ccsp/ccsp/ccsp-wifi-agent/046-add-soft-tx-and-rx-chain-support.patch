@@ -1,0 +1,136 @@
+From 69edd9947afe3f9a9bca6551b69514e7383160dd Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Fri, 25 Jul 2025 14:39:57 +0530
+Subject: [PATCH] Add TR-181 support for Tx/Rx ChainSoft
+
+Change-Id: I1327bb231fa8d2399eabfa5829162f25e362dcd4
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+
+Index: git/config-atom/TR181-WiFi-USGv2.XML
+===================================================================
+--- git.orig/config-atom/TR181-WiFi-USGv2.XML
++++ git/config-atom/TR181-WiFi-USGv2.XML
+@@ -1022,6 +1022,18 @@ INSTMSMT_PH2 -->
+                            <writable>true</writable>
+                    </parameter>
+                    <parameter>
++                           <name>X_IPQ_TxChainSoft</name>
++                           <type>int</type>
++                           <syntax>int</syntax>
++                           <writable>true</writable>
++                   </parameter>
++                   <parameter>
++                           <name>X_IPQ_RxChainSoft</name>
++                           <type>int</type>
++                           <syntax>int</syntax>
++                           <writable>true</writable>
++                   </parameter>
++                   <parameter>
+                             <name>X_CISCO_COM_ApChannelScan</name>
+                             <type>string(16384)</type>
+                             <syntax>string</syntax>
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -2540,6 +2540,25 @@ Radio_GetParamIntValue
+ 	    return TRUE;
+     }
+ 
++    if (strcmp(ParamName, "X_IPQ_TxChainSoft") == 0)
++    {
++        ULONG instanceNumber = pWifiRadioFull->Cfg.InstanceNumber;
++        if (qca_wifi_getRadioTxChainSoft(instanceNumber-1, pInt) != RETURN_OK) {
++            CcspTraceError(("Unable to get TxChainSoft\n"));
++            return FALSE;
++        }
++        return TRUE;
++    }
++
++    if (strcmp(ParamName, "X_IPQ_RxChainSoft") == 0)
++    {
++        ULONG instanceNumber = pWifiRadioFull->Cfg.InstanceNumber;
++        if (qca_wifi_getRadioRxChainSoft(instanceNumber-1, pInt) != RETURN_OK) {
++            CcspTraceError(("Unable to get RxChainSoft\n"));
++            return FALSE;
++        }
++        return TRUE;
++    }
+ 
+     if (strcmp(ParamName, "X_CISCO_COM_MbssUserControl") == 0)
+     {
+@@ -4208,6 +4227,73 @@ Radio_SetParamIntValue
+        return TRUE;
+     }
+ 
++    if (strcmp(ParamName, "X_IPQ_TxChainSoft") == 0)
++    {
++       int txchainmask, currentValue;
++       ULONG instanceNumber = pWifiRadioFull->Cfg.InstanceNumber;
++
++       if (qca_wifi_getRadioTxChainSoft(instanceNumber - 1, &currentValue) != RETURN_OK) {
++            CcspTraceError(("Unable to get current TxChainSoft\n"));
++            return FALSE;
++       }
++
++       if (iValue == currentValue) {
++            CcspTraceError(("Same TxChainSoft is configured\n"));
++            return TRUE;
++       }
++
++       if (wifi_getRadioTxChainMask(instanceNumber-1, &txchainmask) != RETURN_OK){
++            CcspTraceError(("Unable to get TxChainSoft\n"));
++            return FALSE;
++        }
++
++       if(iValue > txchainmask) {
++            CcspTraceError(("Invalid Value - TxChainSoft value greater than TxChainMask\n"));
++            return FALSE;
++       }
++
++       if (qca_wifi_setRadioTxChainSoft(instanceNumber-1, iValue) != RETURN_OK) {
++            CcspTraceError(("Unable to set TxChainSoft\n"));
++            return FALSE;
++       }
++
++       return TRUE;
++
++    }
++
++    if (strcmp(ParamName, "X_IPQ_RxChainSoft") == 0)
++    {
++       int rxchainmask, currentValue;
++       ULONG instanceNumber = pWifiRadioFull->Cfg.InstanceNumber;
++
++       if (qca_wifi_getRadioRxChainSoft(instanceNumber - 1, &currentValue) != RETURN_OK) {
++            CcspTraceError(("Unable to get current RxChainSoft\n"));
++            return FALSE;
++       }
++
++       if (iValue == currentValue) {
++            CcspTraceError(("Same RxChainSoft is configured\n"));
++            return TRUE;
++       }
++
++       if (wifi_getRadioRxChainMask(instanceNumber-1, &rxchainmask) != RETURN_OK) {
++            CcspTraceError(("Unable to get RxChainMask\n"));
++            return FALSE;
++       }
++
++       if (iValue > rxchainmask) {
++            CcspTraceError(("Invalid Value - RxChainSoft value greater than RxChainMask\n"));
++            return FALSE;
++       }
++
++       if (qca_wifi_setRadioRxChainSoft(instanceNumber-1, iValue) != RETURN_OK) {
++            CcspTraceError(("Unable to set RxChainSoft\n"));
++            return FALSE;
++       }
++
++       return TRUE;
++    }
++
+     if (strcmp(ParamName, "X_CISCO_COM_MbssUserControl") == 0)
+     {
+ #ifdef WIFI_HAL_VERSION_3
