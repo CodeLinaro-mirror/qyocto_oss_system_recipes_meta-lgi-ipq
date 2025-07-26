@@ -1,0 +1,58 @@
+From ded0116966741ee43444dea01683d94a8d22ec59 Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Sat, 26 Jul 2025 11:58:02 +0530
+Subject: [PATCH] Reload Wifi during FR if Country Code is 00
+
+Fix description - Wifi should be reloaded for
+                  wifi1/wifi2 sockets to be created properly
+                  and 5G/6G interfaces to be in up state.
+                  Because if global mode, 5G/6G radios will be in
+                  disabled state
+
+Change-Id: Idf8d3b8b5945f1ae77d9eae2d529c04df8b926b0
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -9957,6 +9957,11 @@ wifiDbgPrintf("%s ulInstance = %lu\n",__
+ static void *CosaDmlWiFiFactoryResetThread(void *arg) 
+ {
+     UNREFERENCED_PARAMETER(arg);
++    PCOSA_DML_WIFI_RADIO            pWifiRadio     = NULL;
++    PCOSA_DML_WIFI_RADIO_FULL       pWifiRadioFull = NULL;
++    int radio_idx = 0;
++    bool wifi_reload_flag = false;
++
+     printf("%s Calling pthread_mutex_lock for sWiFiThreadMutex  %d \n",__FUNCTION__ , __LINE__ ); 
+     pthread_mutex_lock(&sWiFiThreadMutex);
+     printf("%s Called pthread_mutex_lock for sWiFiThreadMutex  %d \n",__FUNCTION__ , __LINE__ ); 
+@@ -9966,6 +9971,14 @@ static void *CosaDmlWiFiFactoryResetThre
+     wifiDbgPrintf("%s Calling Initialize() \n",__FUNCTION__);
+ 
+     pMyObject = (PCOSA_DATAMODEL_WIFI)g_pCosaBEManager->hWifi;
++    pWifiRadio    = pMyObject->pRadio + radio_idx;
++    pWifiRadioFull = &pWifiRadio->Radio;
++
++    if (strncmp(pWifiRadioFull->Cfg.RegulatoryDomain, "00", strlen("00")) == 0)
++    {
++        wifi_reload_flag=true;
++        CcspWifiTrace(("RDK_LOG_WARN,WIFI %s Need to call wifi reload as wifi_reload_flag %d\n",__FUNCTION__, wifi_reload_flag));
++    }
+ 
+ #ifdef WIFI_HAL_VERSION_3
+     for (UINT i = 0; i < getNumberRadios(); ++i)
+@@ -9984,6 +9997,11 @@ static void *CosaDmlWiFiFactoryResetThre
+     pthread_mutex_unlock(&sWiFiThreadMutex);
+     printf("%s Called pthread_mutex_unlock for sWiFiThreadMutex  %d \n",__FUNCTION__ , __LINE__ );  
+ 
++    if (wifi_reload_flag)
++    {
++        CcspWifiTrace(("RDK_LOG_WARN,WIFI %s : Calling SendWifiReloadEvent \n",__FUNCTION__));
++        SendWifiReloadEvent();
++    }
+     return(NULL);
+ }
+ static void *CosaDmlWiFiFactoryResetRadioAndApThread(void *arg) 
