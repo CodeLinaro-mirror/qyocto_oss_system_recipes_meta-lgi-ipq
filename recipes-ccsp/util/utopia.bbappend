@@ -15,6 +15,7 @@ SRC_URI_append = " \
     file://ipq807x_system_defaults \
     file://ipq95xx_64_system_defaults \
     file://ipq95xx_system_defaults \
+    file://025-dhcp_mode_and_ppp_trafficflow_fix.patch \
     file://026-utopia-init-fix.patch \
     file://028-lgi-compilation.patch \
     file://029-qca-dnsmasq-conf.patch \
