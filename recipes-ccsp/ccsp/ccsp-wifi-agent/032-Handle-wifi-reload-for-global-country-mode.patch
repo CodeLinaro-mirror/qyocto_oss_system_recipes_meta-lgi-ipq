@@ -1,19 +1,31 @@
 From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
-Date: Fri Dec 6 12:28:42 2024 +0530
+Date: Tue July 22 12:28:42 2025 +0530
 Subject: Handle wifi reload for global mode country code
 Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
 
 diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
-index 1b79052..350250e 100644
+index 0ef0fab..26b7d98 100644
 --- a/source/TR-181/sbapi/cosa_wifi_apis.c
 +++ b/source/TR-181/sbapi/cosa_wifi_apis.c
-@@ -13516,6 +13516,13 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+@@ -13196,6 +13196,10 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+         char oldStandard[32]={0};
+         char newStandard[32]={0};
+         ULONG oldChannel = pCfg->Channel;
++        char oldCountryCode[4]={0};
++        char newCountryCode[4]={0};
++
++        snprintf(oldCountryCode, sizeof(oldCountryCode), "%s", pCfg->RegulatoryDomain);
+ 
+         getOperatingStandardString(pCfg, oldStandard, sizeof(oldStandard));
+         CcspWifiTrace(("RDK_LOG_DEBUG, %s For radioIndex:%d old operating standard is %s\n",
+@@ -13244,6 +13248,14 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
  
  	ccspWifiDbgPrint(CCSP_WIFI_TRACE, " %s For Index %d Dml update done\n", __FUNCTION__, radioIndex);
  
-+        if ((strcmp(pCfg->RegulatoryDomain, pStoredCfg->RegulatoryDomain) != 0) &&
-+           ((strncmp(pCfg->RegulatoryDomain,"00", strlen("00")) == 0) ||
-+           (strncmp(pStoredCfg->RegulatoryDomain,"00", strlen("00")) == 0))) {
++        snprintf(newCountryCode, sizeof(newCountryCode), "%s", pCfg->RegulatoryDomain);
++        if ((strcmp(oldCountryCode, newCountryCode) != 0) &&
++           ((strncmp(oldCountryCode, "00", strlen("00")) == 0) ||
++           (strncmp(newCountryCode, "00", strlen("00")) == 0))) {
 +           CcspWifiTrace(("RDK_LOG_INFO, %s Calling SendWifiReloadEvent for RadioIndex %d \n", __FUNCTION__, radioIndex));
 +           SendWifiReloadEvent();
 +       }
