@@ -878,7 +878,7 @@ $ccsp_recovery_enable=1
 # CM Diagnostic IP Support (192.168.100.1), also used for inter-processor DBUS
 $$cmdiag_ifname=lan0
 $cmdiag_enabled=1
-$$ecm_wan_ifname=wan0
+$$ecm_wan_ifname=erouter0
 $$emta_wan_ifname=mta0
 # Parental Control Defaults
 $managedsites_enabled=0
