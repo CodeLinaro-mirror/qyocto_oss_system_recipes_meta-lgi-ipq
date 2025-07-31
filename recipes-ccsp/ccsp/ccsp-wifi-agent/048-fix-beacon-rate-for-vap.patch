@@ -1,0 +1,111 @@
+From 37392d4f22d83f7a47249807d9ee77140dd8e210 Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Thu, 31 Jul 2025 20:57:10 +0530
+Subject: [PATCH] Fix BeaconRate param for VAP
+
+Issue: VAP related parameter, and fails to set
+       value for 6g interfaces
+
+Change-Id: I50198b613a7ceba4e60aec9c8a071e482e2abf2b
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+
+Index: git/config-atom/TR181-WiFi-USGv2.XML
+===================================================================
+--- git.orig/config-atom/TR181-WiFi-USGv2.XML
++++ git/config-atom/TR181-WiFi-USGv2.XML
+@@ -1016,12 +1016,6 @@ INSTMSMT_PH2 -->
+                            <writable>true</writable>
+                    </parameter>
+                    <parameter>
+-                           <name>BeaconRate</name>
+-                           <type>string</type>
+-                           <syntax>string</syntax>
+-                           <writable>true</writable>
+-                   </parameter>
+-                   <parameter>
+                            <name>X_IPQ_TxChainSoft</name>
+                            <type>int</type>
+                            <syntax>int</syntax>
+@@ -2397,6 +2391,12 @@ INSTMSMT_PH2 -->
+                             <syntax>string</syntax>
+                             <writable>true</writable>
+                         </parameter>
++                   <parameter>
++                           <name>BeaconRate</name>
++                           <type>string</type>
++                           <syntax>string</syntax>
++                           <writable>true</writable>
++                   </parameter>
+ 			<parameter>
+                               <name>BridgingHostapd</name>
+                               <type>string(256)</type>
+Index: git/source/TR-181/ml/cosa_wifi_dml.c
+===================================================================
+--- git.orig/source/TR-181/ml/cosa_wifi_dml.c
++++ git/source/TR-181/ml/cosa_wifi_dml.c
+@@ -3643,13 +3643,6 @@ Radio_GetParamStringValue
+         return 0;
+     }
+ 
+-    if(AnscEqualString(ParamName, "BeaconRate", TRUE))
+-    {
+-       ULONG apIndex = pWifiRadioFull->Cfg.InstanceNumber;
+-       wifi_getApBeaconRate(apIndex-1, pValue);
+-       return TRUE;
+-    }
+-
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return -1;
+ }
+@@ -5452,13 +5445,6 @@ Radio_SetParamStringValue
+         return TRUE;
+     }
+ 
+-   if (strcmp(ParamName, "BeaconRate") == 0)
+-    {
+-           ULONG instanceNumber = pWifiRadioFull->Cfg.InstanceNumber;
+-           wifi_setApBeaconRate(instanceNumber-1, pString);
+-           return TRUE;
+-    }
+-
+     if (strcmp(ParamName, "BasicDataTransmitRates") == 0)
+     {
+         if(isValidTransmitRate(pString))
+@@ -11203,6 +11189,16 @@ AccessPoint_GetParamStringValue
+         return 0;
+     }
+ 
++    if (strcmp(ParamName, "BeaconRate") == 0)
++    {
++       ULONG apIndex = pWifiAp->AP.Cfg.InstanceNumber -1;
++       if (wifi_getApBeaconRate(apIndex, pValue) != RETURN_OK) {
++            CcspTraceError(("Unable to get BeaconRate\n"));
++            return FALSE;
++       }
++       return TRUE;
++    }
++
+     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+     return -1;
+ }
+@@ -12143,6 +12139,19 @@ AccessPoint_SetParamStringValue
+ 	    wifi_kickApAssociatedDevice(apIndex-1 , pString);
+ 	    return TRUE;
+     }
++
++    rc = strcmp_s("BeaconRate", strlen("BeaconRate"), ParamName, &ind);
++    ERR_CHK(rc);
++    if((rc == EOK) && (!ind))
++    {
++        ULONG  apIndex = pWifiAp->AP.Cfg.InstanceNumber;
++        if (wifi_setApBeaconRate(apIndex-1 , pString) != RETURN_OK) {
++            CcspTraceError(("Unable to set beacon rate\n"));
++            return FALSE;
++        }
++        return TRUE;
++    }
++
+     rc = strcmp_s("BridgingHostapd", strlen("BridgingHostapd"), ParamName, &ind);
+     ERR_CHK(rc);
+    if((rc == EOK) && (!ind))
