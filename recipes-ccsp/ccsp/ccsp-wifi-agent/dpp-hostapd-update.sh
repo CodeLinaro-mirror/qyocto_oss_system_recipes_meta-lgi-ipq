@@ -13,7 +13,11 @@ shift
 SSID=$@
 PASS=$@
 
-parent=$(cat /sys/class/net/${IFNAME}/parent)
+if [[ $IFNAME == ath* ]]; then
+    parent=$(cat /sys/class/net/${IFNAME}/parent)
+elif [[ $IFNAME == mld* ]]; then
+    parent=$(cat /sys/class/net/${IFNAME}/link*/parent_link*)
+fi
 
 #is_section_ifname() {
 #	local config=$1
