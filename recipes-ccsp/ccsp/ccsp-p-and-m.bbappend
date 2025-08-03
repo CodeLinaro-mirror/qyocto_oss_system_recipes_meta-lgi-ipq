@@ -7,6 +7,7 @@ CFLAGS_append = " \
     -I=${includedir}/utapi \
 "
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq807x", " -D_PLATFORM_IPQ807x", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('DISTRO_FEATURES', 'feature_off_channel_scan_5g', ' -DFEATURE_OFF_CHANNEL_SCAN_5G ', '', d)}"
 CFLAGS_append = " -D_RDK_REF_PLATFORM_ -DDSLITE_FEATURE_SUPPORT_ -DDDNS_BROADBANDFORUM_ -DDEVICE_GATEWAY_ASSOCIATION_FEATURE_ \
                   -DFEATURE_FWUPGRADE_MANAGER_  -DINTEL_GRE_HOTSPOT " 
 

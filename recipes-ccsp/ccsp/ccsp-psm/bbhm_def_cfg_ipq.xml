@@ -45,7 +45,7 @@
 
   <!--RFC Feature for Container -->
   <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Container" type="astr">0</Record>
-  <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.DFS.Enable" type="astr" contentType="bool">1</Record>
+  <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.DFS.Enable" type="astr">1</Record>
   <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.DFSatBootUp.Enable" type="astr" contentType="bool">1</Record>
   <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.MEMSWAP.Enable" type="astr">0</Record>
   <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.RadiusGreyList.Enable" type="astr" contentType="bool">FALSE</Record>
@@ -98,12 +98,12 @@
   <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.1.SetChanUtilThreshold" type="astr">90</Record>
   <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.2.SetChanUtilThreshold" type="astr">90</Record>
 
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.1.Radio_X_RDK_OffChannelTscan" type="astr">0</Record>
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.2.Radio_X_RDK_OffChannelTscan" type="astr">0</Record>
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.1.Radio_X_RDK_OffChannelNscan" type="astr">0</Record>
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.2.Radio_X_RDK_OffChannelNscan" type="astr">0</Record>
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.1.Radio_X_RDK_OffChannelTidle" type="astr">0</Record>
-  <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.2.Radio_X_RDK_OffChannelTidle" type="astr">0</Record>
+  <Record name="Device.WiFi.Radio.1.Radio_X_RDK_OffChannelTscan" type="astr">0</Record>
+  <Record name="Device.WiFi.Radio.2.Radio_X_RDK_OffChannelTscan" type="astr">63</Record>
+  <Record name="Device.WiFi.Radio.1.Radio_X_RDK_OffChannelNscan" type="astr">0</Record>
+  <Record name="Device.WiFi.Radio.2.Radio_X_RDK_OffChannelNscan" type="astr">10800</Record>
+  <Record name="Device.WiFi.Radio.1.Radio_X_RDK_OffChannelTidle" type="astr">0</Record>
+  <Record name="Device.WiFi.Radio.2.Radio_X_RDK_OffChannelTidle" type="astr">5</Record>
 
   <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.Radio.1.AdminControl" type="astr">254</Record>
   <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.Radio.1.BeaconInterval" type="astr">100</Record>

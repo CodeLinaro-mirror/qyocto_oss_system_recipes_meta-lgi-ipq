@@ -15,6 +15,7 @@ export SOC_T = "${@d.getVar('SOC', d, 0).split('_')[0]}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq807x", " -D_PLATFORM_IPQ807x", " ", d)}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq807x", " -DMAX_NUM_RADIOS=2", " ", d)}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq53xx", " -D_PLATFORM_IPQ53xx", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('DISTRO_FEATURES', 'feature_off_channel_scan_5g', ' -DFEATURE_OFF_CHANNEL_SCAN_5G ', '', d)}"
 
 SRC_URI_append = " \
     file://checkwifi.sh \

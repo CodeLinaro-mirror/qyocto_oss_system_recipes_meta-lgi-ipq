@@ -9,6 +9,8 @@ DISTRO_FEATURES_append = " ccsp-logagent"
 DISTRO_FEATURES_append = " fwupgrade_manager"
 DISTRO_FEATURES_append = " rdkb_gpon_manager"
 DISTRO_FEATURES_append = " WanManagerUnificationEnable"
+DISTRO_FEATURES_append = " feature_off_channel_scan_5g"
+
 
 PREFERRED_VERSION_samba_dunfell = "${@bb.utils.contains('DISTRO_FEATURES', '', '4.10.18', '3.6.25', d)}"
 PREFERRED_VERSION_gnutls_dunfell = "${@bb.utils.contains('DISTRO_FEATURES', '', '3.6.14', '3.3.30', d)}"
