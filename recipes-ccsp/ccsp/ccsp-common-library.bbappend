@@ -22,9 +22,8 @@ SRC_URI_append = " \
     file://if_check.sh \
     file://002-6G-CommonLib-change.patch \
     file://003-RdkGponManagerService.patch \
+    file://003-wifiagent-service.patch \
 "
-
-SRC_URI:append += "${@bb.utils.contains('SOC_T', "ipq53xx", "file://003-wifiagent-service.patch", "", d)}"
 
 # we need to patch to code for ipq
 SRC_URI_remove_dunfell = "file://0001-DBusLoop-SSL_state-TLS_ST_OK.patch"
