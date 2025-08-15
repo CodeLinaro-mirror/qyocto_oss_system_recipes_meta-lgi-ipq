@@ -31,7 +31,7 @@ index 1827108..7b341ca 100755
 +      if(ret == RETURN_WDS_NO_CHANGE) {
 +          return TRUE;
 +      }
-+      else if(ret != 0) {
++      else if(ret < 0) {
            return FALSE;
        }
        wifi_vap_info_t *wifiVapInfo = NULL;
