@@ -46,6 +46,7 @@ IMAGE_INSTALL += " \
 	${UTILS} \
 	board-default \
 	qc-config \
+	ca-certificates \
 	"
 
 IMAGE_INSTALL_append_ipq40xx += "${SSDK_HNAT_PKGS} \
