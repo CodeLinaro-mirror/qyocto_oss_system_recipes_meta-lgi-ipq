@@ -93,6 +93,7 @@ SRC_URI_append = " \
     file://046-add-soft-tx-and-rx-chain-support.patch \
     file://047-wifi-reload-after-FR-for-global-country-mode.patch \
     file://048-fix-beacon-rate-for-vap.patch \
+    file://049-fix-operating-standards-after-FR.patch \
     "
 do_configure_prepend() {
     sed -ni '/History/{x;d;};1h;1!{x;p;};${x;p;}' ${S}/config-atom/TR181-WiFi-USGv2.XML

@@ -1,0 +1,75 @@
+From b46f68a1eb66fa1c430993c1d53f4da0abb7a45d Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Wed, 20 Aug 2025 22:01:53 +0530
+Subject: [PATCH] Issue : Fix Operating Standards after Factory Reset
+
+Reason for Change : pStoredCfg struct stores the last value
+                    set via dmcli and doesnot update on FR.
+                    So after FR, fails to set same value via dmcli.
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+
+Change-Id: I735d70a83a9c8f6b3f62fe1a2ec26833b85d8498
+---
+
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -13335,6 +13335,12 @@ int CosaDmlSetRadioMode(PCOSA_DML_WIFI_R
+ 		CcspWifiTrace(("RDK_LOG_ERROR, RDKB_WIFI_CONFIG_ERROR : %s: wifi_setRadioMode= Wlan%d, Mode: %s, pureMode =: %d\n",__FUNCTION__,wlanIndex,chnMode,pureMode));
+ 		return ANSC_STATUS_FAILURE;
+ 	}
++
++    if( qca_setOperatingStandards(wlanIndex, pCfg->OperatingStandards) != RETURN_OK)
++    {
++        CcspWifiTrace(("RDK_LOG_ERROR, RDKB_WIFI_CONFIG_ERROR : %s: qca_setOperatingStandards failed for wlan:%d\n",__FUNCTION__,wlanIndex));
++        return ANSC_STATUS_FAILURE;
++    }
+ 	 CcspWifiTrace(("RDK_LOG_WARN, RDKB_WIFI_CONFIG_CHANGED : %s: wifi_setRadioMode= Wlan%d, Mode: %s, pureMode =: %d\n",__FUNCTION__,wlanIndex,chnMode,pureMode));
+ 
+ 	return ANSC_STATUS_SUCCESS;
+@@ -13589,6 +13595,8 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+         ULONG oldChannel = pCfg->Channel;
+         char oldCountryCode[4]={0};
+         char newCountryCode[4]={0};
++        ULONG oldOperatingStandards = pCfg->OperatingStandards;
++        ULONG newOperatingStandards;
+ 
+         snprintf(oldCountryCode, sizeof(oldCountryCode), "%s", pCfg->RegulatoryDomain);
+ 
+@@ -13623,18 +13631,24 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+ 	system("sleep 1");
+         radioGetCfgUpdateFromHalToDml(radioIndex, pCfg, &tmpWifiRadioOperParam);
+ 
+-	if(pCfg->OperatingChannelBandwidth != pStoredCfg->OperatingChannelBandwidth || pCfg->OperatingStandards != pStoredCfg->OperatingStandards)
+-	{
+-		ret = CosaDmlSetRadioMode(pCfg, radioIndex);
+-		if (ret != ANSC_STATUS_SUCCESS){
+-			CcspWifiTrace(("RDK_LOG_ERROR, %s radioIndex=%d CosaDmlSetRadioMode failed , return=%d\n",  __FUNCTION__, radioIndex, ret));
+-			goto ValidationFailed;
+-		}
+-		CcspWifiTrace(("RDK_LOG_INFO, %s For radioIndex:%d CosaDmlSetRadioMode returned Success\n", __FUNCTION__, radioIndex));
++        // BW will be set in the driver via wifi_setRadioOperatingParameters func call
++        if (pCfg->OperatingChannelBandwidth != pStoredCfg->OperatingChannelBandwidth)
++        {
++            pStoredCfg->OperatingChannelBandwidth = pCfg->OperatingChannelBandwidth;
++        }
++
++        newOperatingStandards = pCfg->OperatingStandards;
++        if (oldOperatingStandards != newOperatingStandards)
++        {
++            ret = CosaDmlSetRadioMode(pCfg, radioIndex);
++            if (ret != ANSC_STATUS_SUCCESS){
++                CcspWifiTrace(("RDK_LOG_INFO, %s radioIndex=%d CosaDmlSetRadioMode failed , return=%d\n",  __FUNCTION__, radioIndex, ret));
++                goto ValidationFailed;
++            }
++            CcspWifiTrace(("RDK_LOG_INFO, %s For radioIndex:%d CosaDmlSetRadioMode returned Success update stored\n", __FUNCTION__, radioIndex));
++            pStoredCfg->OperatingStandards = pCfg->OperatingStandards;
++        }
+ 
+-		pStoredCfg->OperatingChannelBandwidth = pCfg->OperatingChannelBandwidth;
+-		pStoredCfg->OperatingStandards = pCfg->OperatingStandards;
+-	}
+         CosaDmlWiFiUpdateRadioTransmitPowerSupported(pCfg, radioIndex);
+ 
+ 	ccspWifiDbgPrint(CCSP_WIFI_TRACE, " %s For Index %d Dml update done\n", __FUNCTION__, radioIndex);
