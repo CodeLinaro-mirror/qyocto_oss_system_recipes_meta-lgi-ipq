@@ -28,48 +28,11 @@ Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
  	 CcspWifiTrace(("RDK_LOG_WARN, RDKB_WIFI_CONFIG_CHANGED : %s: wifi_setRadioMode= Wlan%d, Mode: %s, pureMode =: %d\n",__FUNCTION__,wlanIndex,chnMode,pureMode));
  
  	return ANSC_STATUS_SUCCESS;
-@@ -13589,6 +13595,8 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
-         ULONG oldChannel = pCfg->Channel;
-         char oldCountryCode[4]={0};
-         char newCountryCode[4]={0};
-+        ULONG oldOperatingStandards = pCfg->OperatingStandards;
-+        ULONG newOperatingStandards;
+@@ -16240,6 +16246,7 @@ CosaDmlWiFiRadioGetCfg
+     pCfg->ApplySetting  = FALSE;
+     pCfg->ApplySettingSSID = 0;
  
-         snprintf(oldCountryCode, sizeof(oldCountryCode), "%s", pCfg->RegulatoryDomain);
- 
-@@ -13623,18 +13631,24 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
- 	system("sleep 1");
-         radioGetCfgUpdateFromHalToDml(radioIndex, pCfg, &tmpWifiRadioOperParam);
- 
--	if(pCfg->OperatingChannelBandwidth != pStoredCfg->OperatingChannelBandwidth || pCfg->OperatingStandards != pStoredCfg->OperatingStandards)
--	{
--		ret = CosaDmlSetRadioMode(pCfg, radioIndex);
--		if (ret != ANSC_STATUS_SUCCESS){
--			CcspWifiTrace(("RDK_LOG_ERROR, %s radioIndex=%d CosaDmlSetRadioMode failed , return=%d\n",  __FUNCTION__, radioIndex, ret));
--			goto ValidationFailed;
--		}
--		CcspWifiTrace(("RDK_LOG_INFO, %s For radioIndex:%d CosaDmlSetRadioMode returned Success\n", __FUNCTION__, radioIndex));
-+        // BW will be set in the driver via wifi_setRadioOperatingParameters func call
-+        if (pCfg->OperatingChannelBandwidth != pStoredCfg->OperatingChannelBandwidth)
-+        {
-+            pStoredCfg->OperatingChannelBandwidth = pCfg->OperatingChannelBandwidth;
-+        }
-+
-+        newOperatingStandards = pCfg->OperatingStandards;
-+        if (oldOperatingStandards != newOperatingStandards)
-+        {
-+            ret = CosaDmlSetRadioMode(pCfg, radioIndex);
-+            if (ret != ANSC_STATUS_SUCCESS){
-+                CcspWifiTrace(("RDK_LOG_INFO, %s radioIndex=%d CosaDmlSetRadioMode failed , return=%d\n",  __FUNCTION__, radioIndex, ret));
-+                goto ValidationFailed;
-+            }
-+            CcspWifiTrace(("RDK_LOG_INFO, %s For radioIndex:%d CosaDmlSetRadioMode returned Success update stored\n", __FUNCTION__, radioIndex));
-+            pStoredCfg->OperatingStandards = pCfg->OperatingStandards;
-+        }
- 
--		pStoredCfg->OperatingChannelBandwidth = pCfg->OperatingChannelBandwidth;
--		pStoredCfg->OperatingStandards = pCfg->OperatingStandards;
--	}
-         CosaDmlWiFiUpdateRadioTransmitPowerSupported(pCfg, radioIndex);
- 
- 	ccspWifiDbgPrint(CCSP_WIFI_TRACE, " %s For Index %d Dml update done\n", __FUNCTION__, radioIndex);
++    memcpy(&sWiFiDmlRadioStoredCfg[pCfg->InstanceNumber-1], pCfg, sizeof(COSA_DML_WIFI_RADIO_CFG));
+     return ANSC_STATUS_SUCCESS;
+ #else //WIFI_HAL_VERSION_3
+     int                             wlanIndex;
