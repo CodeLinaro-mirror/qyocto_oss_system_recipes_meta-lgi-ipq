@@ -31,7 +31,7 @@ then
         rm -f $TELEMETRY_JSON_RESPONSE
         rm -f $PERSISTENT_PATH/*TELE*
     fi
-    sh /lib/rdk/DCMscript.sh $DCM_LOG_SERVER $DCM_LOG_SERVER_URL $LOG_SERVER 0 1  >> /rdklogs/logs/telemetry.log &
+    sh /lib/rdk/DCMscript.sh "$DCM_LOG_SERVER" "$DCM_LOG_SERVER_URL" "$LOG_SERVER" 0 1  >> /rdklogs/logs/telemetry.log &
     sleep 10
     fileRetryCount=0
     while [ $fileRetryCount -ne 120 ]
@@ -47,7 +47,7 @@ then
          uploadProto=`cat /tmp/DCMSettings.conf | grep -i urn:settings:TelemetryProfile | cut -d '"' -f$proUpdel`
          echo "Upload protocol is:"$uploadProto
          if [ "$uploadProto" != "TFTP" ]; then
-           HTTPLOGUPLOADURL=`cat /tmp/DCMSettings.conf | grep -i "urn:settings:LogUploadSettings:RepositoryURL" | cut -d "=" -f2`
+           HTTPLOGUPLOADURL=`cat /tmp/DCMSettings.conf | grep -i "urn:settings:LogUploadSettings:UploadRepository:URL" | cut -d "=" -f2`
            if [ "$HTTPLOGUPLOADURL" == "" ]; then
               echo "No HTTP URL configured in xconf,going with internal one !!"
               HTTPLOGUPLOADURL=$DCM_LA_SERVER_URL
