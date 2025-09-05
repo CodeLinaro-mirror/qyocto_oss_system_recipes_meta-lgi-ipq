@@ -12,7 +12,7 @@ index 2b9d73c..23d0ab5 100644
 
 
 -#ifdef WIFI_HAL_VERSION_3
-+#if defined (WIFI_HAL_VERSION_3) && !defined(_PLATFORM_IPQ807x)
++#if defined (WIFI_HAL_VERSION_3) && !defined(_PLATFORM_IPQ807x) && (MAX_NUM_RADIOS == 3)
  #define MAX_NUM_RADIOS           3
 +#define MIN_ADDITIONAL_VAP_IDX   24
 +#define MAX_ADDITIONAL_VAP_IDX   50
