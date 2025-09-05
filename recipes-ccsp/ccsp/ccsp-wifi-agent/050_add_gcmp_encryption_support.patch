@@ -1,0 +1,164 @@
+From a62ac4d88a3ed4443b3dbb8b87fe1de5a9c5a4e8 Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Fri, 5 Sep 2025 21:23:24 +0530
+Subject: [PATCH] Add support for GCMP/GCMP-256 Encryption
+
+Change-Id: I32fe16d1783051d095c668f71b26007d4c39ba9f
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+
+Index: git/config-atom/TR181-WiFi-USGv2.XML
+===================================================================
+--- git.orig/config-atom/TR181-WiFi-USGv2.XML
++++ git/config-atom/TR181-WiFi-USGv2.XML
+@@ -2871,7 +2871,7 @@ INSTMSMT_PH2 -->
+                                 </parameter>
+                                 <parameter>
+                                     <name>X_CISCO_COM_EncryptionMethod</name>
+-                                    <type>string: TKIP(1),AES(2),AES+TKIP(3)</type>
++                                    <type>string: TKIP(1),AES(2),AES+TKIP(3),AES+GCMP(4),AES+GCMP-256(5)</type>
+                                     <syntax>uint32/mapped</syntax>
+                                     <writable>true</writable>
+                                 </parameter>
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.h
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.h
++++ git/source/TR-181/sbapi/cosa_wifi_apis.h
+@@ -333,6 +333,8 @@ _COSA_DML_WIFI_AP_SEC_ENCRYPTION
+     COSA_DML_WIFI_AP_SEC_TKIP    = 1,
+     COSA_DML_WIFI_AP_SEC_AES,
+     COSA_DML_WIFI_AP_SEC_AES_TKIP,
++    COSA_DML_WIFI_AP_SEC_AES_GCMP,
++    COSA_DML_WIFI_AP_SEC_AES_GCMP_256,
+     COSA_DML_WIFI_AP_SEC_NONE
+ }
+ COSA_DML_WIFI_AP_SEC_ENCRYPTION, *PCOSA_DML_WIFI_AP_SEC_ENCRYPTION;
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -2524,7 +2524,9 @@ struct wifiSecEncrCosaHalMap wifiSecEncr
+       {wifi_encryption_none,     COSA_DML_WIFI_AP_SEC_NONE,     "None"},
+       {wifi_encryption_tkip,     COSA_DML_WIFI_AP_SEC_TKIP,     "TKIP"},
+       {wifi_encryption_aes,      COSA_DML_WIFI_AP_SEC_AES,      "AES"},
+-      {wifi_encryption_aes_tkip, COSA_DML_WIFI_AP_SEC_AES_TKIP, "AES_TKIP"}
++      {wifi_encryption_aes_tkip, COSA_DML_WIFI_AP_SEC_AES_TKIP, "AES_TKIP"},
++      {wifi_encryption_aes_gcmp, COSA_DML_WIFI_AP_SEC_AES_GCMP, "AES_GCMP"},
++      {wifi_encryption_aes_gcmp256, COSA_DML_WIFI_AP_SEC_AES_GCMP_256, "AES_GCMP-256"}
+ };
+ 
+ struct wifiSecMfpCosaHalMap wifiSecMFPMap[] = 
+@@ -4865,6 +4867,7 @@ CosaDmlWiFiGetSSIDFactoryResetPsmData
+     char recName[256];
+     int intValue;
+     int retPsmGet = CCSP_SUCCESS;
++    int retval = 0;
+ 
+ printf("%s g_Subsytem = %s wlanInex = %lu \n",__FUNCTION__, g_Subsystem, wlanIndex);
+ 	CcspWifiTrace(("RDK_LOG_WARN,WIFI %s wlanInex = %lu \n",__FUNCTION__, wlanIndex));
+@@ -4927,19 +4930,42 @@ fprintf(stderr, "-- %s %d wifi_setApRadi
+         intValue = _ansc_atoi(strValue);
+ 	if (intValue == COSA_DML_WIFI_AP_SEC_TKIP)
+ 	{ 
+-	    wifi_setApWpaEncryptionMode(wlanIndex, "TKIPEncryption");
++        retval = wifi_setApWpaEncryptionMode(wlanIndex, "TKIPEncryption");
++        if (retval != RETURN_OK) {
++            CcspTraceError(("%s: Failed to set WPA Encryption Mode\n", __FUNCTION__));
++    }
+ 	} else if ( intValue == COSA_DML_WIFI_AP_SEC_AES)
+ 	{
+-	    wifi_setApWpaEncryptionMode(wlanIndex, "AESEncryption");
++        retval = wifi_setApWpaEncryptionMode(wlanIndex, "AESEncryption");
++        if (retval != RETURN_OK) {
++            CcspTraceError(("%s: Failed to set WPA Encryption Mode\n", __FUNCTION__));
++        }
+ 	} 
+ #ifndef _XB6_PRODUCT_REQ_	
+ 	else if ( intValue == COSA_DML_WIFI_AP_SEC_AES_TKIP)
+ 	{
+-	    wifi_setApWpaEncryptionMode(wlanIndex, "TKIPandAESEncryption");
++        retval = wifi_setApWpaEncryptionMode(wlanIndex, "TKIPandAESEncryption");
++        if (retval != RETURN_OK) {
++            CcspTraceError(("%s: Failed to set WPA Encryption Mode\n", __FUNCTION__));
++        }
+ 	}
+ #endif
+ 	((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
+     }
++    else if ( intValue == COSA_DML_WIFI_AP_SEC_AES_GCMP)
++    {
++        retval = wifi_setApWpaEncryptionMode(wlanIndex, "AESandGCMPEncryption");
++        if (retval != RETURN_OK) {
++            CcspTraceError(("%s: Failed to set WPA Encryption Mode\n", __FUNCTION__));
++        }
++    }
++    else if ( intValue == COSA_DML_WIFI_AP_SEC_AES_GCMP_256)
++    {
++        retval = wifi_setApWpaEncryptionMode(wlanIndex, "AESandGCMP256Encryption");
++        if (retval != RETURN_OK) {
++            CcspTraceError(("%s: Failed to set WPA Encryption Mode\n", __FUNCTION__));
++        }
++    }
+ 
+     memset(recName, 0, sizeof(recName));
+     snprintf(recName, sizeof(recName), Passphrase, ulInstance);
+@@ -14069,6 +14095,20 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+                                   return ANSC_STATUS_FAILURE;
+                               }
+                               break;
++                          case COSA_DML_WIFI_AP_SEC_AES_GCMP:
++                              rc = strcpy_s(encryptMode,sizeof(encryptMode), "AESandGCMPEncryption");
++                              if (rc != 0) {
++                                  ERR_CHK(rc);
++                                  return ANSC_STATUS_FAILURE;
++                              }
++                              break;
++                          case COSA_DML_WIFI_AP_SEC_AES_GCMP_256:
++                              rc = strcpy_s(encryptMode,sizeof(encryptMode), "AESandGCMP256Encryption");
++                              if (rc != 0) {
++                                  ERR_CHK(rc);
++                                  return ANSC_STATUS_FAILURE;
++                              }
++                              break;
+                           default:
+                               rc = strcpy_s(encryptMode,sizeof(encryptMode), "None");
+                               if (rc != 0) {
+@@ -20515,6 +20555,23 @@ wifiDbgPrintf("%s\n",__FUNCTION__);
+             }
+ 	}
+ #endif
++    else if ( pCfg->EncryptionMethod == COSA_DML_WIFI_AP_SEC_AES_GCMP)
++    {
++            rc = strcpy_s(method,sizeof(method),"AESandGCMPEncryption");
++        if ( rc != 0) {
++                ERR_CHK(rc);
++        return ANSC_STATUS_FAILURE;
++            }
++    }
++    else if ( pCfg->EncryptionMethod == COSA_DML_WIFI_AP_SEC_AES_GCMP_256)
++    {
++            rc = strcpy_s(method,sizeof(method),"AESandGCMP256Encryption");
++        if ( rc != 0) {
++                ERR_CHK(rc);
++        return ANSC_STATUS_FAILURE;
++            }
++    }
++
+ 		CcspWifiTrace(("RDK_LOG_WARN, RDKB_WIFI_CONFIG_CHANGED :%s Encryption method changed ,calling setWpaEncryptionMode Index : %d mode : %s \n",__FUNCTION__,wlanIndex,method));
+ 		wifi_setApWpaEncryptionMode(wlanIndex, method);
+ 		gRestartRadiusRelay = TRUE;
+@@ -28025,6 +28082,14 @@ ANSC_STATUS wifiRadioVapInfoValidation(U
+         return ANSC_STATUS_FAILURE;
+     }
+ 
++    if (((pWifiVapInfo->u.bss_info.security.encr == wifi_encryption_aes_gcmp) || (pWifiVapInfo->u.bss_info.security.encr == wifi_encryption_aes_gcmp256)) &&
++        ((pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa2_personal) && (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_personal) &&
++        (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_transition)))
++    {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s Input radioIndex = %d Invalid Mode for GCMP Encryption : %d\n", __FUNCTION__, pWifiVapInfo->radio_index, pWifiVapInfo->u.bss_info.security.mode));
++        return ANSC_STATUS_FAILURE;
++    }
++
+     return ANSC_STATUS_SUCCESS;
+ }
+ #endif

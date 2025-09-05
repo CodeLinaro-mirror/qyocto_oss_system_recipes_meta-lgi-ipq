@@ -9,6 +9,7 @@ SRC_URI += " file://003-6G-HalInterface-Generic.patch \
 	     file://018-auto-bandwidth-enable.patch \
              file://001-wpa3-pcm-halintf.patch \
              file://019-ethwan-interfaceupdatefor5eth.patch \
+             file://add_gcmp_aes_encryption_support.patch \
            "
 
 SOC="${@d.getVar('SOC_FAMILY', d, 1).split(':')[1]}"

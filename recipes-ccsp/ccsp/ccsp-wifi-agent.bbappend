@@ -119,6 +119,7 @@ SRC_URI_append = " \
     file://048-fix-beacon-rate-for-vap.patch \
     file://049-fix-operating-standards-after-FR.patch \
     file://050-wpa3-pcm-support.patch \
+    file://050_add_gcmp_encryption_support.patch \
     "
 do_configure_prepend() {
     sed -ni '/History/{x;d;};1h;1!{x;p;};${x;p;}' ${S}/config-atom/TR181-WiFi-USGv2.XML
