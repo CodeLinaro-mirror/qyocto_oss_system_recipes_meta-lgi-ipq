@@ -1682,7 +1682,7 @@ $SpeedBoost_ProtoV4=BOTH
 $SpeedBoost_Port_StartV6=40001
 $SpeedBoost_Port_EndV6=41000
 $SpeedBoost_ProtoV6=BOTH
-#speedboost normal values 
+#speedboost normal values
 $NoSpeedBoost_Port_StartV4=50000
 $NoSpeedBoost_Port_EndV4=65000
 $NoSpeedBoost_Port_StartV6=50000
@@ -1812,7 +1812,7 @@ $rssh_idle_timeout=900
 #NTP default timers
 $ntp_minpoll=10
 $ntp_maxpoll=16
-#AFC 
+#AFC
 $afc-server-afc_timeout=5.0
 $afc-server-serial_number=0xABCD1234
 $afc-server-certificate_id=FCC_CERT_ID
@@ -1909,6 +1909,7 @@ $mcsd_SwitchLanVid=1
 $mcsd_SwitchInterface=auto
 $mcsd_SwitchDeviceId=0
 #mcproxy settings
+$mcproxy.disabled=0
 $mcproxy.name=mcproxy
 $mcproxy.upstream=erouter0
 $mcproxy.downstream=brlan0
