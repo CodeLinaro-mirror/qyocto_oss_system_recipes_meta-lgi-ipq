@@ -1,3 +1,6 @@
+
+CFLAGS += " -D_LG_MV3_ "
+
 do_install_append_broadband() {
         use_sysv="${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'false', 'true', d)}"
         $use_sysv || install -d ${D}${systemd_unitdir}/system
