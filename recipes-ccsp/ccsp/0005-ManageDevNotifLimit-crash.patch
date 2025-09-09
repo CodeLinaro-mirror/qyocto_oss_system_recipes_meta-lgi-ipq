@@ -1,0 +1,34 @@
+From 78f768068dc3fa9412a93ed275f42f3e7fb491da Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Tue, 9 Sep 2025 11:50:50 +0530
+Subject: [PATCH 1/1] [meta-lgi-ipq] Add func prototype to header
+
+Reason for change: CcspTr069Ssp is crashing when
+dmcli eRT getv Device.ManagementServer.ManageableDeviceNotificationLimit
+is executed.
+
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source-embedded/include/ccsp_management_server_pa_api.h | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/source-embedded/include/ccsp_management_server_pa_api.h b/source-embedded/include/ccsp_management_server_pa_api.h
+index b9385f5..badd2b5 100644
+--- a/source-embedded/include/ccsp_management_server_pa_api.h
++++ b/source-embedded/include/ccsp_management_server_pa_api.h
+@@ -419,6 +419,12 @@ CcspManagementServer_GetX_LGI_COM_ValidateManagementServerCertificateStr
+         CCSP_STRING                 ComponentName
+     );
+ 
++CCSP_STRING
++CcspManagementServer_GetManageableDeviceNotificationLimit
++    (
++        CCSP_STRING                 ComponentName
++    );
++
+ #ifdef _ANSC_USE_OPENSSL_
+ CCSP_VOID CcspManagementServer_UpdateOpenSSLVerifyMode();
+ #endif /* _ANSC_USE_OPENSSL_ */
+-- 
+2.34.1
+
