@@ -86,10 +86,6 @@ do_install_append_class-target () {
     install -D -m 0644 ${S}/systemd_units/RdkPppManager.service ${D}${systemd_unitdir}/system/RdkPppManager.service
     install -D -m 0644 ${S}/systemd_units/RdkGponManager.service ${D}${systemd_unitdir}/system/RdkGponManager.service
 
-    sed -i  '/Description=/a ExecStart= /bin/sh -c "/etc/init.d/omci_done start" ConditionPathExists=/tmp/fontanaenabled' ${D}${systemd_unitdir}/system/RdkGponManager.service
-    sed -i '/ExecStop=/a ExecStopPost= /bin/sh -c "/etc/init.d/omci_done stop"' ${D}${systemd_unitdir}/system/RdkGponManager.service
-
-
     # Install wrapper for breakpad (disabled to support External Source build)
     #install -d ${D}${includedir}/ccsp
     #install -m 644 ${S}/source/breakpad_wrapper/include/breakpad_wrapper.h ${D}${includedir}/ccsp
