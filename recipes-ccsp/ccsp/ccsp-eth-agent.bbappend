@@ -6,8 +6,12 @@ FILESEXTRAPATHS_prepend := "${THISDIR}:"
 
 SOC="${@d.getVar('SOC_FAMILY', d, 1).split(':')[1]}"
 export SOC_T = "${@d.getVar('SOC', d, 0).split('_')[0]}"
+NUM_OF_RADIOS = "${@d.getVar('NUM_RADIOS', d, 1).split(':')[1]}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq807x", " -D_PLATFORM_IPQ807x", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq807x", " -DMAX_NUM_RADIOS=2", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq54xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq53xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq95xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq95xx", " -D_PLATFORM_IPQ95xx", " ", d)}"
 
 
