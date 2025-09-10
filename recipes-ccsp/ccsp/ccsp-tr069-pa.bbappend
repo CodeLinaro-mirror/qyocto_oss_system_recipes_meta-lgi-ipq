@@ -1,12 +1,12 @@
 require ccsp_common_ipq.inc
 LDFLAGS += "-Wl,--no-as-needed -lulog"
-CFLAGS_append = " -D_RDK_REF_PLATFORM_ -DDSLITE_FEATURE_SUPPORT_ -DDDNS_BROADBANDFORUM_ -DDEVICE_GATEWAY_ASSOCIATION_FEATURE_ \
-                  -DFEATURE_FWUPGRADE_MANAGER_ -DFEATURE_RDKB_GPON_MANAGER_ -DFEATURE_RDKB_XDSL_PPP_MANAGER_ "
+CFLAGS += " -D_SUPPORT_HTTP "
 
 FILESEXTRAPATHS_prepend := "${THISDIR}:"
 SRC_URI += " file://0002-6g-support-genieacs.patch "
 SRC_URI += " file://0003-adv-support-genieacs.patch "
 SRC_URI += " file://0004-ccsp_tr069_rdkgponmanager.patch "
+SRC_URI += " file://0005-ManageDevNotifLimit-crash.patch "
 
 do_install_append () {
     # Config files and scripts
