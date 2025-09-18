@@ -39,8 +39,28 @@ SRC_URI_append = " \
     file://hostapd15.conf \
     file://hostapd16.conf \
     file://hostapd17.conf \
+    file://hostapd18.conf \
+    file://hostapd19.conf \
     file://hostapd22.conf \
     file://hostapd23.conf \
+    file://hostapd-mld0_0.conf \
+    file://hostapd-mld1_1.conf \
+    file://hostapd-mld2_2.conf \
+    file://hostapd-mld3_3.conf \
+    file://hostapd-mld4_4.conf \
+    file://hostapd-mld5_5.conf \
+    file://hostapd-mld6_6.conf \
+    file://hostapd-mld7_7.conf \
+    file://hostapd-mld8_12.conf \
+    file://hostapd-mld9_13.conf \
+    file://hostapd-mld10_14.conf \
+    file://hostapd-mld11_15.conf \
+    file://hostapd-mld1_16.conf \
+    file://hostapd-mld3_17.conf \
+    file://hostapd-mld5_18.conf \
+    file://hostapd-mld7_19.conf \
+    file://hostapd-mld9_22.conf \
+    file://hostapd-mld11_23.conf \
     file://02-memleak-fix-v1.patch \
     file://03-Cosa-Wifi-apis-MaxNumber.patch \
     file://04-q3-transmitpower-issue-fix.patch \
@@ -156,8 +176,28 @@ FILES_${PN} += " \
     ${prefix}/ccsp/wifi/hostapd15.conf \
     ${prefix}/ccsp/wifi/hostapd16.conf \
     ${prefix}/ccsp/wifi/hostapd17.conf \
+    ${prefix}/ccsp/wifi/hostapd18.conf \
+    ${prefix}/ccsp/wifi/hostapd19.conf \
     ${prefix}/ccsp/wifi/hostapd22.conf \
     ${prefix}/ccsp/wifi/hostapd23.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld0_0.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld1_1.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld2_2.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld3_3.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld4_4.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld5_5.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld6_6.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld7_7.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld8_12.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld9_13.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld10_14.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld11_15.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld1_16.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld3_17.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld5_18.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld7_19.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld9_22.conf \
+    ${prefix}/ccsp/wifi/hostapd-mld11_23.conf \
     ${prefix}/ccsp/wifi/dpp-hostapd-update.sh \
     ${prefix}/bin/wifi_events_consumer \
     ${prefix}/ccsp/wifi/sae_password_file \
