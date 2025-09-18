@@ -23,6 +23,7 @@ SRC_URI_append = " \
     file://031-log-flooding-ipv6-lft-renew.patch \
     file://032-log-flooding-nfq-RA-lft.patch \
     file://033_BridgeMode_support-utopia.patch \
+    file://034_ipv6_nat_rules.patch \
 "
 SSTATE_ALLOW_OVERLAP_FILES += "${STAGING_DIR_TARGET}${includedir}/utctx/autoconf.h"
 SSTATE_ALLOW_OVERLAP_FILES += "${STAGING_DIR_TARGET}${includedir}/utctx/utctx.h"
