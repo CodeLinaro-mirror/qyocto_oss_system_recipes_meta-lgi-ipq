@@ -1,97 +1,34 @@
-From: Robin Rajamony <rrajamon@qti.qualcomm.com>
-Date: Thu Jan 16 13:02:51 2025 +0530
-Subject: MLDUnit TR181 DM implementation for Airties.
-Signed-off-by: Robin Rajamony <rrajamon@qti.qualcomm.com>
-
 Index: git/config-atom/TR181-WiFi-USGv2.XML
 ===================================================================
 --- git.orig/config-atom/TR181-WiFi-USGv2.XML
 +++ git/config-atom/TR181-WiFi-USGv2.XML
-@@ -2106,6 +2107,24 @@ INSTMSMT_PH2 -->
-                             <type>boolean</type>
+@@ -2107,6 +2107,12 @@ INSTMSMT_PH2 -->
                              <syntax>bool</syntax>
                              <writable>true</writable>
-+                        </parameter>
+                         </parameter>
 +                        <parameter>
 +                            <name>MLDUnit</name>
 +                            <type>int</type>
 +                            <syntax>int</syntax>
 +                            <writable>true</writable>
 +                        </parameter>
-+                        <parameter>
-+                            <name>Fronthaul</name>
-+                            <type>boolean</type>
-+                            <syntax>bool</syntax>
-+                            <writable>true</writable>
-+                        </parameter>
-+                        <parameter>
-+                            <name>Backhaul</name>
-+                            <type>boolean</type>
-+                            <syntax>bool</syntax>
-+                            <writable>true</writable>
-                         </parameter>
                      </parameters>
                      <objects>
+                         <object>
 Index: git/source/TR-181/ml/cosa_wifi_dml.c
 ===================================================================
 --- git.orig/source/TR-181/ml/cosa_wifi_dml.c
 +++ git/source/TR-181/ml/cosa_wifi_dml.c
-@@ -119,6 +119,7 @@ extern void* g_pDslhDmlAgent;
- extern int gChannelSwitchingCount;
- extern BOOL isWifiApplyLibHostapRunning;
- extern vlan_ipc_reload;
-+uint32_t MultiAPType[MAX_VAP][2];
+@@ -96,6 +96,8 @@ extern ULONG g_currentBsUpdate;
+ #define MacFilterList2 "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%d.MacFilterList"
  
- #ifdef _COSA_BCM_ARM_
- #define LGI_SUBNET3_INSTANCE   "6"
-@@ -7379,6 +7380,46 @@ SSID_GetParamBoolValue
-         return TRUE;
-     }
+ #define PATH_X_LGI_COM_ACTIVETIMEOUT "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%lu.X_LGI-COM_ActiveTimeout"
++#define BUF_SIZE_16 16
++#define MAX_REC_SIZE 128
  
-+    /* check the parameter name and return the corresponding value */
-+    if (strcmp(ParamName, "Fronthaul") == 0)
-+    {
-+        //*pBool = pWifiSsid->SSID.Cfg.Fronthaul;
-+        char rec[128];
-+        char *sval = NULL;
-+        snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Fronthaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+        if (PSM_Get_Record_Value2(bus_handle, g_Subsystem, rec, NULL, &sval) != CCSP_SUCCESS)
-+        {
-+            CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to get PSM record !\n", __FUNCTION__));
-+            return 1;
-+        }
-+        if(strcmp(sval, "TRUE") == 0)
-+            *pBool = TRUE;
-+        else
-+            *pBool = FALSE;
-+
-+        ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(sval);
-+        return TRUE;
-+    }
-+
-+    if (strcmp(ParamName, "Backhaul") == 0)
-+    {
-+        //*pBool = pWifiSsid->SSID.Cfg.Backhaul;
-+        char rec[128];
-+        char *sval = NULL;
-+        snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Backhaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+        if (PSM_Get_Record_Value2(bus_handle, g_Subsystem, rec, NULL, &sval) != CCSP_SUCCESS)
-+        {
-+            CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to get PSM record !\n", __FUNCTION__));
-+            return 1;
-+        }
-+        if(strcmp(sval, "TRUE") == 0)
-+            *pBool = TRUE;
-+        else
-+            *pBool = FALSE;
-+
-+        ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(sval);
-+        return TRUE;
-+    }
- 
-     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
-     return FALSE;
-@@ -7423,9 +7464,31 @@ SSID_GetParamIntValue
+ # define DFSCHANCOUNT 15
+ #define REFRESH_INTERVAL 120
+@@ -7422,9 +7424,25 @@ SSID_GetParamIntValue
      )
  {
      /* check the parameter name and return the corresponding value */
@@ -100,337 +37,422 @@ Index: git/source/TR-181/ml/cosa_wifi_dml.c
 -    UNREFERENCED_PARAMETER(pInt);
 +    PCOSA_CONTEXT_LINK_OBJECT       pLinkObj     = (PCOSA_CONTEXT_LINK_OBJECT)hInsContext;
 +    PCOSA_DML_WIFI_SSID             pWifiSsid    = (PCOSA_DML_WIFI_SSID      )pLinkObj->hContext;
-+    ULONG apIndex = pWifiSsid->SSID.Cfg.InstanceNumber - 1;
-+    int MldIndex = 0;
++    UINT apIndex = pWifiSsid->SSID.Cfg.InstanceNumber;
 +
-+    if (apIndex < 0)
++    if (apIndex == 0)
 +    {
-+        CcspWifiTrace(("RDK_LOG_ERROR, %s invalid InstanceNumber %ld\n", __FUNCTION__, pWifiSsid->SSID.Cfg.InstanceNumber));
++        CcspWifiTrace(("RDK_LOG_ERROR, %s pWifiSsid->SSID->Cfg.InstanceNumber equal to zero:\n", __FUNCTION__));
 +        return FALSE;
 +    }
++    apIndex--;
 +
 +    if (strcmp(ParamName, "MLDUnit") == 0)
 +    {
 +        /* collect value */
-+        if (qca_GetMldIndex(apIndex, &MldIndex) != 0)
++        if (ANSC_STATUS_SUCCESS == CosaDmlWiFiGetMLDUnit(apIndex, pInt))
 +        {
-+            *pInt = -1;
++            return TRUE;
 +        }
-+        else
-+        {
-+            *pInt = MldIndex;
-+        }
-+
-+        return TRUE;
 +    }
  
      /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
      return FALSE;
-@@ -7938,7 +8001,33 @@ SSID_SetParamBoolValue
-         return TRUE;
-     }
- 
-+    if (strcmp(ParamName, "Fronthaul") == 0)
-+    {
-+        if ( pWifiSsid->SSID.Cfg.Fronthaul == bValue )
-+        {
-+            return TRUE;
-+        }
-+        
-+        MultiAPType[apIndex][0] = pWifiSsid->SSID.Cfg.Fronthaul ? 1 : 0;
-+        pWifiSsid->SSID.Cfg.Fronthaul = bValue;
-+        pWifiSsid->SSID.Cfg.isSsidChanged = TRUE;
- 
-+        return TRUE;
-+    }
-+
-+    if (strcmp(ParamName, "Backhaul") == 0)
-+    {
-+        if ( pWifiSsid->SSID.Cfg.Backhaul == bValue )
-+        {
-+            return TRUE;
-+        }
-+        
-+        MultiAPType[apIndex][1] = pWifiSsid->SSID.Cfg.Backhaul ? 1 : 0;
-+        pWifiSsid->SSID.Cfg.Backhaul = bValue;
-+        pWifiSsid->SSID.Cfg.isSsidChanged = TRUE;
-+
-+        return TRUE;
-+    }
-     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
-     return FALSE;
- }
-@@ -7981,10 +8070,21 @@ SSID_SetParamIntValue
+@@ -7980,10 +7998,44 @@ SSID_SetParamIntValue
          int                         iValue
      )
  {
 -    UNREFERENCED_PARAMETER(hInsContext);
 -    UNREFERENCED_PARAMETER(ParamName);
 -    UNREFERENCED_PARAMETER(iValue);
+     /* check the parameter name and set the corresponding value */
 +    PCOSA_CONTEXT_LINK_OBJECT       pLinkObj              = (PCOSA_CONTEXT_LINK_OBJECT)hInsContext;
 +    PCOSA_DML_WIFI_SSID             pWifiSsid             = (PCOSA_DML_WIFI_SSID      )pLinkObj->hContext;
-+    errno_t                         rc           = -1;
++    char str[BUF_SIZE_16] = {'\0'};
++    UINT apIndex = pWifiSsid->SSID.Cfg.InstanceNumber-1;
++    wifi_vap_info_t *wifiVapInfo = NULL;
 +
-     /* check the parameter name and set the corresponding value */
++    ccspWifiDbgPrint(CCSP_WIFI_TRACE,"%s apIndex : %d\n",__FUNCTION__, index);
++    wifiVapInfo = getVapInfo(apIndex);
++    if (wifiVapInfo == NULL) {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s Unable to get VAP info for wlanIndex:%lu\n", __FUNCTION__, apIndex));
++        return ANSC_STATUS_FAILURE;
++    }
++
++    /* check the parameter name and set the corresponding value */
 +    if (strcmp(ParamName, "MLDUnit") == 0)
 +    {
-+        /* save update to backup */
-+        if(pWifiSsid->SSID.Cfg.MLDUnit != iValue)
++        if(iValue == wifiVapInfo->u.bss_info.mld_info.common_info.mld_id)
++            return TRUE;
++
++        if(iValue < -1 || iValue > 15)
 +        {
-+            pWifiSsid->SSID.Cfg.MLDUnit = iValue;
-+            pWifiSsid->SSID.Cfg.isSsidChanged = TRUE;
++            CcspWifiTrace(("RDK_LOG_ERROR, %s: Invalid MLDUnit value!\n", __FUNCTION__));
++            return FALSE;
++        }
++
++        if (ANSC_STATUS_SUCCESS == CosaDmlWiFiSetMLDUnit(apIndex, iValue))
++        {
++            snprintf(str, sizeof(str), "%d", iValue);
++#if defined (FEATURE_SUPPORT_EASYMESH_CONTROLLER)
++            if (SendConfigChangeNotification("MLDUnit", apIndex, str, NULL) != CCSP_SUCCESS)
++            {
++                CcspWifiTrace(("RDK_LOG_ERROR, Unable to send MLD Unit notification to EMController\n",__FUNCTION__));
++            }
++#endif //FEATURE_SUPPORT_EASYMESH_CONTROLLER
 +            return TRUE;
 +        }
-+    }
++     }
  
      /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
      return FALSE;
-@@ -17744,40 +17844,77 @@ QTI_AdvFeature_SetParamStringValue
-     int ret = 0;
-     PCOSA_DML_WIFI_QTI_ADV_FEATURE_CFG pFeature = (PCOSA_DML_WIFI_QTI_ADV_FEATURE_CFG)hInsContext;
-     errno_t                         rc            = -1;
-+    char vap_ids[256] = {'\0'};
-     char vap_id[256] = {'\0'};
-     char ssid[256] = {'\0'};
-+    char input[256] = {'\0'};
-+    char *mld_index_str = NULL;
-+    char *token = NULL;
-+    char *vap = NULL;
-+    char mld_index[50];
-+    char *start = NULL;
-+    char *end = NULL;
-+    int apIndex;
-     // check the parameter name and return the corresponding value
-     if( AnscEqualString(ParamName, "SetConfig", TRUE)) {
-       //collect value
--      //rc = strcpy_s(pFeature->Features, sizeof(pFeature->Features), pString);
--      //ERR_CHK(rc);
--      //if(rc != EOK) {
--	//ERR_CHK(rc);
--	//CcspTraceInfo(("\n %s failed set", __func__));
--	//return FALSE;
--      //}
-       CcspTraceInfo(("\n %s  sucessfull value : %s ", __func__, pString));
--      ret = qca_wifi_handle_adv_configs(pString, vap_id, ssid);
-+      strlcpy(input, pString, sizeof(input));
-+      ret = qca_wifi_handle_adv_configs(pString, vap_ids, ssid);
-       if(ret < 0) {
--	return FALSE;
-+          return FALSE;
-       }
-       wifi_vap_info_t *wifiVapInfo = NULL;
--      char *vap;
--      char *token = strtok_r(vap_id, ",", &vap);
--      while(token != NULL)
--      {
--	  int apIndex = atoi(token);
--	  wifiVapInfo = getVapInfo(apIndex);
--	  strlcpy(wifiVapInfo->u.bss_info.ssid, ssid, sizeof(wifiVapInfo->u.bss_info.ssid));
--	  token = strtok_r(NULL, ",", &vap);
--      }
--
-       if (_ansc_strstr(pString, "wds") || _ansc_strstr(pString, "maxcap") || (_ansc_strstr(pString, "afc") && ret == 2)) {
--	//We could not do wifi reload from wifiagent, start will not happen.
--	//So notify to Pandm for wifi reload.
--	SendWifiReloadEvent();
--	return TRUE;
--      } else return TRUE;
-+          //We could not do wifi reload from wifiagent, start will not happen.
-+          //So notify to Pandm for wifi reload.
-+          SendWifiReloadEvent();
-+          return TRUE;
-+      } 
-+      else if (_ansc_strstr(input, "mlo")) {
-+          start = strstr(input, "vap_id:");
-+          if (start) {
-+              start += strlen("vap_id:");
-+              while (*start && (*start == ' ' || *start == ',')) {
-+                  start++;
-+              }
-+              end = strchr(start, ' ');
-+              if (!end) {
-+                  end = input + strlen(input);
-+              }
-+              strlcpy(vap_id, start, end - start + 1);
-+              //vap_id[end - start] = '\0';
-+          }
-+          else
-+          {
-+              CcspTraceInfo(("\n%s: MLO configuration doesn't have valid VAP IDs\n", __func__));
-+              return FALSE;
-+          }
-+          mld_index_str = strstr(input, "mlogrp_name:mld");
-+          if (mld_index_str != NULL) {
-+              sscanf(mld_index_str, "mlogrp_name:mld%s", mld_index);
-+          }
-+          else
-+          {
-+              CcspTraceInfo(("\n%s: MLO configuration doesn't have valid MLD ID\n", __func__));
-+              return FALSE;
-+          }
-+          token = strtok_r(vap_id, ",", &vap);
-+          while(token != NULL)
-+          {
-+              apIndex = atoi(token);
-+              wifiVapInfo = getVapInfo(apIndex);
-+              strlcpy(wifiVapInfo->u.bss_info.ssid, ssid, sizeof(wifiVapInfo->u.bss_info.ssid));
-+#if defined (FEATURE_SUPPORT_EASYMESH_CONTROLLER)
-+              if (SendConfigChangeNotification("MLDUnit", apIndex+1, mld_index, NULL) != CCSP_SUCCESS) {
-+                  CcspTraceInfo(("Unable to send notification to EMController\n"));
-+              }
-+#endif //FEATURE_SUPPORT_EASYMESH_CONTROLLER
-+              token = strtok_r(NULL, ",", &vap);
-+          }
-+          return TRUE;
-+      }
-+      else return TRUE;
-     }
- 
-     CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName));
 Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
 ===================================================================
 --- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
 +++ git/source/TR-181/sbapi/cosa_wifi_apis.c
-@@ -298,6 +298,7 @@ static void MeshNotifySecurityChange(INT
- static ANSC_STATUS getPMKCaching (int index, BOOLEAN *pmkEnable);
- static ANSC_STATUS setPmkCachingintoPSM (int index, BOOLEAN pmkEnable);
- static ULONG Convert_dBm2Percent(INT radioIndex, ULONG *curTransmitPower);
-+extern uint32_t MultiAPType[MAX_VAP][2];
+@@ -199,6 +199,11 @@ static int perc_to_pow_2g[MAX_POW_COUNT]
+     {75, 16},
+     {100, 17}
+ };
++
++#define DEFAULT_PSM_FILE "/usr/ccsp/config/bbhm_def_cfg.xml"
++#define MAX_LINE_LENGTH 1024
++#define VALUE_BUFFER_SIZE 256
++
+ /**************************************************************************
+ *
+ *	Function Declarations
+@@ -365,6 +370,66 @@ void CosaDmlWiFi_RemoveSpacesFromString(
+     string[count] = '\0';
+ }
  
- #if defined(_COSA_BCM_ARM_)
- void Guest_Interface_Status(BOOL isEnable)
-@@ -13347,6 +13348,8 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
++// Function to extract MLDUnit value for a given SSID instance from bbhm_def_cfg.xml
++static int getMldUnitValueFromDefaultPSM(int ssid_instance, char *mld_unit_value)
++{
++    FILE *file;
++    char line[MAX_LINE_LENGTH];
++    char target_string[64]; // Buffer to hold the target string to search for
++
++    // Open the file for reading
++    file = fopen(DEFAULT_PSM_FILE, "r");
++    if (file == NULL)
++    {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s: Could not open file %s \n", __FUNCTION__, DEFAULT_PSM_FILE));
++        return -1;
++    }
++    CcspWifiTrace(("RDK_LOG_ERROR, %s: Inside after fopen \n", __FUNCTION__));
++
++    snprintf(target_string, sizeof(target_string), "SSID.%d.MLDUnit", ssid_instance);
++
++    while (fgets(line, sizeof(line), file))
++    {
++        if (strstr(line, target_string) != NULL)
++        {
++            char *start = strstr(line, ">") + 1;
++            if (start == NULL || *start == '\0')
++            {
++                CcspWifiTrace(("RDK_LOG_ERROR, %s: ERROR: '>' not found in line\n", __FUNCTION__));
++                fclose(file);
++                return -1;
++            }
++
++            char *end = strstr(start, "<");
++            if (end == NULL)
++            {
++                CcspWifiTrace(("RDK_LOG_ERROR, %s: ERROR: '<' not found after '>'\n", __FUNCTION__));
++                fclose(file);
++                return -1;
++            }
++
++            size_t length = end - start;
++            if (length >= VALUE_BUFFER_SIZE)
++            {
++                CcspWifiTrace(("RDK_LOG_ERROR, %s: ERROR: Value too long to fit in buffer\n", __FUNCTION__));
++                fclose(file);
++                return -1;
++            }
++
++            strlcpy(mld_unit_value, start, length+1);
++            fclose(file);
++            CcspWifiTrace(("RDK_LOG_ERROR, %s: Exiting Successfully  \n", __FUNCTION__));
++            return 0;
++        }
++    }
++
++    fclose(file);
++
++    mld_unit_value[0] = '\0';
++    return -1;
++}
++
++
+ ANSC_STATUS
+ CosaDmlWiFiRadiogetSupportedStandards
+ (
+@@ -1998,6 +2063,7 @@ static char *MacFilterList      = "eRT.c
+ static char *MacFilter          = "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%d.MacFilter.%d";
+ static char *MacFilterDevice    = "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%d.MacFilterDevice.%d";
+ static char *MacFilterDescription    = "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%d.MacFilterDescription.%d";
++static char *MLDUnit            = "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.%d.MLDUnit";
+ #if defined(CISCO_XB3_PLATFORM_CHANGES) || !defined(_XB6_PRODUCT_REQ_) 
+ static char *WepKeyLength    = "eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.AccessPoint.%d.WepKeyLength";
+ #endif
+@@ -10089,6 +10155,7 @@ CosaDmlWiFi_FactoryReset()
+     int resetSSID[2] = {0,0};
+     int i = 0;
+ #endif
++    char mld_value[VALUE_BUFFER_SIZE] = {0};
+ printf("%s g_Subsytem = %s\n",__FUNCTION__,g_Subsystem);
+ 
+     // This function is only called when the WiFi DML FactoryReset is set
+@@ -10260,6 +10327,30 @@ printf("%s: deleting records for index %
+ 
+     PSM_Del_Record(bus_handle,g_Subsystem,FactoryReset);
+ 
++    //Setting MLDUnit Default value
++    for(int apIndex=0; apIndex < getTotalNumberVAPs(); apIndex++)
++    {
++        if(getMldUnitValueFromDefaultPSM(apIndex+1, mld_value))
++        {
++            CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to get PSM record !\n", __FUNCTION__));
++        }
++
++        if(strlen(mld_value) == 0)
++        {
++            CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to get MLDUnit of %d from PSM record!\n", __FUNCTION__, apIndex));
++            continue;
++        }
++
++        memset(recName, 0, sizeof(recName));
++        snprintf(recName, sizeof(recName), MLDUnit, apIndex+1);
++
++        if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, recName, ccsp_string, mld_value) != CCSP_SUCCESS)
++        {
++            CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set MLDUnit PSM record !\n", __FUNCTION__));
++            return FALSE;
++        }
++    }
++
+     PSM_Reset_UserChangeFlag(bus_handle,g_Subsystem,"Device.WiFi.");
+ 
+     {
+@@ -13321,6 +13412,134 @@ int CosaDmlSetRadioMode(PCOSA_DML_WIFI_R
+ 	return ANSC_STATUS_SUCCESS;
+ }
+ 
++ANSC_STATUS ValidateMldSSID(int apIndex, int mldIndex)
++{
++    UINT radioIndex = 0;
++    UINT CurrRadioIndex = 0;
++    UINT vapArrayIndex = 0;
++    UINT currVapIndex = 0;
++	
++    CurrRadioIndex = getRadioIndexFromAp(apIndex);
++    currVapIndex = getVapArrayIndex(apIndex, CurrRadioIndex);
++
++    for (radioIndex = 0; radioIndex < getNumberRadios(); radioIndex++)
++    {
++        if(CurrRadioIndex == radioIndex)
++            continue;
++
++        for (vapArrayIndex = 0; vapArrayIndex < getNumberofVAPsPerRadio(radioIndex); vapArrayIndex++)
++        {
++            if ((gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].u.bss_info.mld_info.common_info.mld_id != -1) && mldIndex == gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].u.bss_info.mld_info.common_info.mld_id)
++            {
++                ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s :: MLDID matches with vapIndex %d. Continue validating SSID!\n ", __FUNCTION__, gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].vap_index);
++                if((gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].u.bss_info.ssid != NULL) && 
++                   (strlen(gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].u.bss_info.ssid) != 0) && 
++                   (gRadioCfg[CurrRadioIndex].vaps.vap_array[currVapIndex].u.bss_info.ssid != NULL) &&
++                   (strlen(gRadioCfg[CurrRadioIndex].vaps.vap_array[currVapIndex].u.bss_info.ssid) != 0))
++                {
++                    if(strcmp(gRadioCfg[radioIndex].vaps.vap_array[vapArrayIndex].u.bss_info.ssid, 
++                             gRadioCfg[CurrRadioIndex].vaps.vap_array[currVapIndex].u.bss_info.ssid) != 0)
++                    {   
++                        ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s :: SSID Validation failed! Configure same SSID before configuring MLDUnit!!", __FUNCTION__);
++                        return ANSC_STATUS_FAILURE;
++                    }
++                    else
++                    {
++                        break;
++                    }
++                }
++                else
++                { 
++                    ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s :: SSID Validation failed!! SSID is empty!!", __FUNCTION__);
++                    return ANSC_STATUS_FAILURE;
++                }
++            }
++        }
++    }
++    return ANSC_STATUS_SUCCESS;
++}
++
++ANSC_STATUS CosaDmlWiFiGetMLDUnit(int index, int *pvalue)
++{
++    wifi_vap_info_t *wifiVapInfo = NULL;
++
++    ccspWifiDbgPrint(CCSP_WIFI_TRACE,"%s apIndex : %d\n",__FUNCTION__, index);
++    wifiVapInfo = getVapInfo(index);
++    if (wifiVapInfo == NULL) {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s Unable to get VAP info for wlanIndex:%lu\n", __FUNCTION__, index));
++        return ANSC_STATUS_FAILURE;
++    }
++
++    *pvalue = wifiVapInfo->u.bss_info.mld_info.common_info.mld_id; 
++    return ANSC_STATUS_SUCCESS;
++}
++
++ANSC_STATUS CosaDmlWiFiSetMLDUnit(int index, int ivalue)
++{
++     rdk_wifi_vap_map_t *rdkWifiVap = NULL;
++     UINT vapCount = 0;
++     UINT vapIndex = 0;
++     UINT vapArrayInstance = 0;
++     UINT radioIndex = 0;
++     char rec[256] = {0};
++     char str[16] = {0};
++     PCOSA_DML_WIFI_SSID             pWifiSsid           = (PCOSA_DML_WIFI_SSID      )NULL;
++     PCOSA_CONTEXT_LINK_OBJECT       pLinkObj            = (PCOSA_CONTEXT_LINK_OBJECT)NULL;
++
++    radioIndex = getRadioIndexFromAp(index); 
++    //Get the rdkWifiVap structure
++    rdkWifiVap = getRdkWifiVap(radioIndex);
++    if (rdkWifiVap == NULL)
++    {
++        CcspWifiTrace(("RDK_LOG_ERROR, %s Input radioIndex = %d not found for rdkWifiVap\n", __FUNCTION__, radioIndex));
++        return ANSC_STATUS_FAILURE;
++    }
++   
++    if(ValidateMldSSID(index, ivalue) != ANSC_STATUS_SUCCESS)
++    { 
++        ccspWifiDbgPrint(CCSP_WIFI_TRACE, "%s :: ValidateMldSSID failed!", __FUNCTION__);
++        return ANSC_STATUS_FAILURE;
++    }
++    //Iterate over the vaps present in the radio
++    for (vapCount = 0; vapCount < rdkWifiVap->num_vaps; vapCount++)
++    {
++        vapIndex = rdkWifiVap->vap_array[vapCount].vap_index;
++        vapArrayInstance = vapIndex+1;
++        pMyObject = (PCOSA_DATAMODEL_WIFI)g_pCosaBEManager->hWifi;
++        pLinkObj = CosaSListGetEntryByInsNum((PSLIST_HEADER)&pMyObject->SsidQueue, vapArrayInstance);
++        pWifiSsid = pLinkObj->hContext;
++	
++		if(index == vapIndex)
++        {
++			rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = ivalue;
++			pWifiSsid->SSID.Cfg.isMLDUnitChanged = TRUE;
++        }
++        else
++        {
++            if(rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id == -1)
++                continue;
++
++            if(rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id == ivalue)
++            {
++                rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = -1;
++                snprintf(rec, sizeof(rec), MLDUnit, vapIndex+1);
++                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, "-1") != CCSP_SUCCESS)
++                {
++                        CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set PSM record !\n", __FUNCTION__));
++                        return FALSE;
++                }
++#if defined (FEATURE_SUPPORT_EASYMESH_CONTROLLER)
++                if (SendConfigChangeNotification("MLDUnit", vapIndex, "-1", NULL) != CCSP_SUCCESS)
++                {
++                    CcspWifiTrace(("RDK_LOG_ERROR, Unable to send MLD Unit notification to EMController\n",__FUNCTION__));
++                }
++#endif //FEATURE_SUPPORT_EASYMESH_CONTROLLER
++            }
++        }
++	}
++	return ANSC_STATUS_SUCCESS;	
++}
++
+ ANSC_STATUS
+ CosaDmlWiFiRadioApplyCfg
+ (
+@@ -13347,6 +13566,8 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
      UCHAR OldKeyPassphrase[64+1] = {0};
      CHAR multinet_instance[548] = {0};
      unsigned int i;
 +    char rec[256] = {0};
-+    int IsSendConfigEvent = 0;
++    char str[16] = {0};
  #if defined(_XB8_PRODUCT_REQ_)
      BOOL restartMesh = FALSE;
  #endif
-@@ -13438,6 +13441,49 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
-             pLinkObj = CosaSListGetEntryByInsNum((PSLIST_HEADER)&pMyObject->SsidQueue, vapArrayInstance);
-             pWifiSsid = pLinkObj->hContext;
- 
-+            if(MultiAPType[vapIndex][0] != pWifiSsid->SSID.Cfg.Fronthaul)
+@@ -13450,6 +13671,25 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+                 isVapApply = TRUE;
+                 ccspWifiDbgPrint(CCSP_WIFI_TRACE, " %s %d Apply VAP configuration for vapIndex %d\n", __FUNCTION__, __LINE__, vapIndex);
+             }
++
++            if(pWifiSsid->SSID.Cfg.isMLDUnitChanged == TRUE)
 +            {
-+                snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Fronthaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, pWifiSsid->SSID.Cfg.Fronthaul ? "TRUE":"FALSE") != CCSP_SUCCESS)
++                ret = qca_configureMLDUnit(vapIndex, rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id);
++                if(ret != RETURN_OK)
 +                {
-+                    CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set Fronthaul PSM record !\n", __FUNCTION__));
-+                    return FALSE;
++                    CcspWifiTrace(("RDK_LOG_ERROR, %s %d : qca_configureMLDUnit failed\n", __FUNCTION__,__LINE__));
++                    pWifiSsid->SSID.Cfg.isMLDUnitChanged = FALSE;
++                    goto ValidationFailed;
 +                }
-+                MultiAPType[vapIndex][0] = pWifiSsid->SSID.Cfg.Fronthaul ? 1 : 0;
-+                snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Backhaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, pWifiSsid->SSID.Cfg.Fronthaul ? "FALSE":"TRUE") != CCSP_SUCCESS)
++                snprintf(str,sizeof(str),"%d", rdkWifiVap->vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id);
++                snprintf(rec, sizeof(rec), MLDUnit, pWifiSsid->SSID.Cfg.InstanceNumber);
++                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, str) != CCSP_SUCCESS)
 +                {
-+                    CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set Backhaul PSM record !\n", __FUNCTION__));
-+                    return FALSE;
++                        CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set PSM record !\n", __FUNCTION__));
++                        return FALSE;
 +                }
-+                pWifiSsid->SSID.Cfg.Backhaul = pWifiSsid->SSID.Cfg.Fronthaul ? 0 : 1;
-+                MultiAPType[vapIndex][1] = pWifiSsid->SSID.Cfg.Backhaul;
-+
-+                IsSendConfigEvent = 1;
++                pWifiSsid->SSID.Cfg.isMLDUnitChanged = FALSE;
 +            }
-+
-+            if(MultiAPType[vapIndex][1] != pWifiSsid->SSID.Cfg.Backhaul)
-+            {
-+                snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Backhaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, pWifiSsid->SSID.Cfg.Backhaul ? "TRUE":"FALSE") != CCSP_SUCCESS)
-+                {
-+                    CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set Backhaul PSM record !\n", __FUNCTION__));
-+                    return FALSE;
-+                }
-+                MultiAPType[vapIndex][1] = pWifiSsid->SSID.Cfg.Backhaul ? 1 : 0;
-+
-+                snprintf(rec, sizeof(rec), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Fronthaul", pWifiSsid->SSID.Cfg.InstanceNumber);
-+                if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, rec, ccsp_string, pWifiSsid->SSID.Cfg.Backhaul ? "FALSE":"TRUE") != CCSP_SUCCESS)
-+                {
-+                    CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set Fronthaul PSM record !\n", __FUNCTION__));
-+                    return FALSE;
-+                }
-+                pWifiSsid->SSID.Cfg.Fronthaul = pWifiSsid->SSID.Cfg.Backhaul ? 0 : 1;
-+                MultiAPType[vapIndex][0] = pWifiSsid->SSID.Cfg.Fronthaul;
-+
-+                IsSendConfigEvent = 1;
-+            }
-+
-             CosaDmlWiFiSsidGetSinfo((ANSC_HANDLE)pMyObject->hPoamWiFiDm, vapArrayInstance, &(pWifiSsid->SSID.StaticInfo));
-             pLinkObj = CosaSListGetEntryByInsNum((PSLIST_HEADER)&pMyObject->AccessPointQueue, vapArrayInstance);
-             pWifiAp = pLinkObj->hContext;
-@@ -14073,6 +14119,11 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+         }
  
-     }
- 
-+    if(IsSendConfigEvent)
-+    {
-+        CcspWifiTrace(("RDK_LOG_ERROR, MultiAPType changed. Send Event to controller \n"));
-+    }
-+
-     //Clear the Radio related flags
-     pCfg->ApplySettingSSID = 0;
-     pCfg->isRadioConfigChanged = FALSE;
-@@ -29585,6 +29636,7 @@ ANSC_STATUS rdkWifiConfigInit()
+         if (isVapApply == TRUE)
+@@ -29589,7 +29829,9 @@ ANSC_STATUS rdkWifiConfigInit()
+     ANSC_STATUS retRdkWifiConfigInit =  ANSC_STATUS_SUCCESS;
      wifi_radio_operationParam_t tempWifiRadioOperParamDb;
      int retPsmGet = CCSP_SUCCESS;
++    char recName[256]={0};
      char *strValue = NULL;
-+    char recName[256] = {0};
++    int mldunit = -1;
  
      if (CallOnce)
      {
-@@ -29736,6 +29788,33 @@ ANSC_STATUS rdkWifiConfigInit()
-             gRadioCfg[radioIndex].vaps.radio_index = radioIndex;
+@@ -29742,10 +29984,24 @@ ANSC_STATUS rdkWifiConfigInit()
              gRadioCfg[radioIndex].vaps.rdk_vap_array[vapCount].vap_index = vapIndex;
  
-+            //Update Fronthaul
-+            snprintf(recName, sizeof(recName), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Fronthaul", vapCount+1);
-+            retPsmGet = PSM_Get_Record_Value2(bus_handle,g_Subsystem, recName, NULL, &strValue);
-+            if (retPsmGet == CCSP_SUCCESS)
-+            { 
-+                if(strcmp(strValue, "TRUE") == 0)
-+                    MultiAPType[vapCount][0] = 1;
-+                else
-+                    MultiAPType[vapCount][0] = 0;
-+
-+                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
-+
-+            }
-+            //Update Backhaul
-+            memset(recName, 0, sizeof(recName));
-+            snprintf(recName, sizeof(recName), "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Backhaul", vapCount+1);
-+            retPsmGet = PSM_Get_Record_Value2(bus_handle,g_Subsystem, recName, NULL, &strValue);
-+            if (retPsmGet == CCSP_SUCCESS) 
-+            {
-+                if(strcmp(strValue, "TRUE") == 0)
-+                    MultiAPType[vapCount][1] = 1;
-+                else
-+                    MultiAPType[vapCount][1] = 0;
-+
-+                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
-+            }
-+
              //Update the PSM values for a vapIndex
- 	    if(gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.enabled)
- 	    {
+-	    if(gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.enabled)
+-	    {
+-		    getApPSMValues(vapIndex, &isVapChanged);
+-	    }
++            if(gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.enabled)
++            {
++                getApPSMValues(vapIndex, &isVapChanged);
++            }
++
++            /*MLDUnit*/
++            memset(recName, 0, sizeof(recName));
++            snprintf(recName, sizeof(recName), MLDUnit, vapIndex + 1);
++            retPsmGet = PSM_Get_Record_Value2(bus_handle,g_Subsystem, recName, NULL, &strValue);
++            if (retPsmGet == CCSP_SUCCESS) {
++                mldunit = _ansc_atoi(strValue);
++                if (mldunit != gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id) {
++                    gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = mldunit;
++                }
++                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
++            }
++            else
++                gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = -1;
+         }
+ 
+         //Note : If one Vap changed, apply changes to all the vaps present in that radio
 Index: git/source/TR-181/sbapi/cosa_wifi_apis.h
 ===================================================================
 --- git.orig/source/TR-181/sbapi/cosa_wifi_apis.h
 +++ git/source/TR-181/sbapi/cosa_wifi_apis.h
-@@ -137,6 +137,7 @@ extern int gWrite_sysevent_fd;
- extern token_t gWrite_sysEtoken;
- INT initGSyseventVar();
- 
-+
- /* Active Measurement Step Info */
- struct
- _COSA_DML_WIFI_ACTIVE_MSMT_STEP_CFG
-@@ -729,6 +730,9 @@ _COSA_DML_WIFI_SSID_CFG
+@@ -729,6 +729,7 @@ _COSA_DML_WIFI_SSID_CFG
      char                     SSID[COSA_DML_WIFI_MAX_SSID_NAME_LEN];
      BOOLEAN                  EnableOnline;
      BOOLEAN                  RouterEnabled;
-+    int                      MLDUnit;
-+    BOOLEAN                  Fronthaul;
-+    BOOLEAN                  Backhaul;
++    BOOLEAN                  isMLDUnitChanged;
  #ifdef WIFI_HAL_VERSION_3
      BOOLEAN                 isSsidChanged;
  #endif
