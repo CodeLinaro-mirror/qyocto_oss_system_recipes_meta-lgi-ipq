@@ -1,0 +1,48 @@
+From b86f971e589c9a258ff021f5a599ae198f9250e7 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Thu, 18 Sep 2025 15:01:04 +0530
+Subject: [PATCH 1/1] [meta-lgi-ipq] IPv6 support
+
+Reason for change: Perform NAT for IPv6
+traffic from LAN clients.
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source/firewall/firewall.c | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/source/firewall/firewall.c b/source/firewall/firewall.c
+index 3bed455e..72cb329e 100644
+--- a/source/firewall/firewall.c
++++ b/source/firewall/firewall.c
+@@ -16038,7 +16038,7 @@ static void do_ipv6_nat_table(FILE* fp)
+ 			}
+ 		}
+    }
+-#ifdef _PLATFORM_RASPBERRYPI_
++#if defined(_PLATFORM_RASPBERRYPI_) || defined(_COSA_QCA_ARM_)
+    fprintf(fp, "-A POSTROUTING -o %s -j MASQUERADE\n", current_wan_ifname);
+ #endif
+     FIREWALL_DEBUG("Exiting do_ipv6_nat_table \n");
+@@ -16229,9 +16229,7 @@ int prepare_ipv6_firewall(const char *fw_file, char* strBlockTimeCmd)
+       #endif
+          
+       do_ipv6_sn_filter(mangle_fp);
+-      #if !defined(_PLATFORM_IPQ_)
+          do_ipv6_nat_table(nat_fp);
+-      #endif
+ 
+     do_ipv6_UIoverWAN_filter(mangle_fp);
+ 
+@@ -16491,9 +16489,7 @@ int prepare_ipv6_firewall(const char *fw_file, char* strBlockTimeCmd)
+ 
+ 
+ 	fprintf(mangle_fp, "COMMIT\n");
+-#if !defined(_PLATFORM_IPQ_)
+ 	fprintf(nat_fp, "COMMIT\n");
+-#endif
+ 	fprintf(filter_fp, "COMMIT\n");
+ 	
+    	fflush(raw_fp);
+-- 
+2.34.1
+
