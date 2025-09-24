@@ -7,6 +7,7 @@ SRC_URI += " file://003-6G-HalInterface-Generic.patch \
              file://005-Regulatory-missing-countries-HalInterface-Generic.patch \
 	     file://acs_refreshperiod.patch \
 	     file://018-auto-bandwidth-enable.patch \
+            file://001-wpa3-pcm-halintf.patch \
            "
 
 SOC="${@d.getVar('SOC_FAMILY', d, 1).split(':')[1]}"

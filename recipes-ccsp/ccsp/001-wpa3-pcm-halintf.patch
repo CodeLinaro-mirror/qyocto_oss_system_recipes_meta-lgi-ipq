@@ -1,0 +1,28 @@
+From a176e41536e0ad2551f00938c3484225ae1db083 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Fri, 26 Sep 2025 14:12:48 +0530
+Subject: [PATCH 1/1] wpa3-pcm support
+
+Reason for change: add support for
+wpa3-pcm mode in halinterface header.
+---
+ wifi_hal_generic.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/wifi_hal_generic.h b/wifi_hal_generic.h
+index 930b255..b398f02 100644
+--- a/wifi_hal_generic.h
++++ b/wifi_hal_generic.h
+@@ -287,7 +287,8 @@ typedef enum {
+     wifi_security_mode_wpa3_personal = 0x00000200,
+     wifi_security_mode_wpa3_transition = 0x00000400,
+     wifi_security_mode_wpa3_enterprise = 0x00000800,
+-    wifi_security_mode_enhanced_open = 0x00001000
++    wifi_security_mode_enhanced_open = 0x00001000,
++    wifi_security_mode_wpa3_pcm = 0x00002000,
+ } wifi_security_modes_t;
+ 
+ /**
+-- 
+2.34.1
+

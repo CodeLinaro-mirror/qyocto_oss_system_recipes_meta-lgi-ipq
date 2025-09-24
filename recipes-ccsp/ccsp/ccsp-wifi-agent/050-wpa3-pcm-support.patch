@@ -1,0 +1,236 @@
+From 569f37e20ab505f39cccecb156b6e831ba868847 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Fri, 26 Sep 2025 14:07:05 +0530
+Subject: [PATCH 1/1] [wifiagent] wpa3-pcm support
+
+Reason for change: add support for
+wpa3-pcm mode in wifiagent.
+
+Change-Id: I33d2a290145262f584d647a4252f994fe114302f
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source/TR-181/ml/cosa_wifi_dml.c     | 24 +++++++++++++++-----
+ source/TR-181/sbapi/cosa_wifi_apis.c | 33 +++++++++++++++++++++++-----
+ source/TR-181/sbapi/cosa_wifi_apis.h |  3 ++-
+ 3 files changed, 48 insertions(+), 12 deletions(-)
+
+diff --git a/source/TR-181/ml/cosa_wifi_dml.c b/source/TR-181/ml/cosa_wifi_dml.c
+index 1f8b04e..3a40f78 100644
+--- a/source/TR-181/ml/cosa_wifi_dml.c
++++ b/source/TR-181/ml/cosa_wifi_dml.c
+@@ -13644,6 +13644,7 @@ Security_GetParamStringValue
+                 case wifi_security_mode_wpa_wpa2_personal:
+                 case wifi_security_mode_wpa3_personal:
+                 case wifi_security_mode_wpa3_transition:
++                case wifi_security_mode_wpa3_pcm:
+                 default:
+                     snprintf(vapInfo->u.bss_info.security.u.key.key, sizeof(vapInfo->u.bss_info.security.u.key.key), "%s", tempPassphrase);
+                     break;
+@@ -13700,6 +13701,7 @@ Security_GetParamStringValue
+ 	switch (vapInfo->u.bss_info.security.mode) {
+ 	case wifi_security_mode_wpa3_personal:
+ 	case wifi_security_mode_wpa3_transition:
++    case wifi_security_mode_wpa3_pcm:
+ 	default:
+ 	snprintf(vapInfo->u.bss_info.security.u.key.key, sizeof(vapInfo->u.bss_info.security.u.key.key), "%s", tempPassphrase);
+ 	break;
+@@ -14306,7 +14308,8 @@ Security_SetParamStringValue
+             && (TmpMode != wifi_security_mode_wpa2_personal)
+             && (TmpMode != wifi_security_mode_wpa2_enterprise)
+             && (TmpMode != wifi_security_mode_wpa3_personal)
+-            && (TmpMode != wifi_security_mode_wpa3_transition))
++            && (TmpMode != wifi_security_mode_wpa3_transition)
++            && (TmpMode !=wifi_security_mode_wpa3_pcm))
+ #else
+          if((TmpMode != COSA_DML_WIFI_SECURITY_None)
+             && (TmpMode != COSA_DML_WIFI_SECURITY_WPA2_Personal)
+@@ -14344,9 +14347,9 @@ Security_SetParamStringValue
+ 
+ #ifdef WIFI_HAL_VERSION_3
+         if ( (radioOperation->band == WIFI_FREQUENCY_6_BAND) &&
+-             (TmpMode != wifi_security_mode_wpa3_personal) )
++             (TmpMode != wifi_security_mode_wpa3_personal) && (TmpMode != wifi_security_mode_wpa3_pcm ) )
+         {
+-            CcspWifiTrace(("RDK_LOG_ERROR, 6GHz radio supports only WPA3 personal mode\n" ));
++            CcspWifiTrace(("RDK_LOG_ERROR, 6GHz radio supports only WPA3 mode\n" ));
+             return FALSE;
+         }
+         if ( TmpMode == vapInfo->u.bss_info.security.mode)
+@@ -14363,7 +14366,8 @@ Security_SetParamStringValue
+         if ( (WPA3_RFC == FALSE) &&
+              (radioOperation->band != WIFI_FREQUENCY_6_BAND) &&
+              ((TmpMode == wifi_security_mode_wpa3_personal) ||
+-              (TmpMode == wifi_security_mode_wpa3_transition)) )
++              (TmpMode == wifi_security_mode_wpa3_transition) ||
++              (TmpMode == wifi_security_mode_wpa3_pcm)) )
+         {
+              CcspWifiTrace(("RDK_LOG_ERROR, WPA3 mode is not supported when TransitionDisable RFC is false\n" ));
+              return FALSE;
+@@ -14375,6 +14379,11 @@ Security_SetParamStringValue
+              CcspWifiTrace(("RDK_LOG_ERROR, WPA3 mode is not supported for MESH VAPs\n" ));
+              return FALSE;
+         }
++        if((radioOperation->band == WIFI_FREQUENCY_6_BAND) && (TmpMode == wifi_security_mode_wpa3_pcm) && (radioOperation->variant != WIFI_80211_VARIANT_BE))
++        {
++             CcspWifiTrace(("RDK_LOG_ERROR, 6G doesn't support RSNO1 \n" ));
++             return FALSE;
++        }
+         vapInfo->u.bss_info.security.mode = TmpMode;
+         switch (vapInfo->u.bss_info.security.mode)
+         {
+@@ -14404,6 +14413,10 @@ Security_SetParamStringValue
+             case wifi_security_mode_none:
+                 vapInfo->u.bss_info.security.mfp = wifi_mfp_cfg_disabled;
+                 break;
++            case wifi_security_mode_wpa3_pcm:
++                vapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
++                vapInfo->u.bss_info.security.mfp = wifi_mfp_cfg_disabled;
++                break;
+             default:
+                 break;
+         }
+@@ -14729,7 +14742,8 @@ Security_SetParamStringValue
+     {
+ #ifdef WIFI_HAL_VERSION_3
+         if ( (vapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_transition) &&
+-             (vapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_personal) )
++             (vapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_personal) &&
++             (vapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_pcm) )
+         {
+             CcspWifiTrace(("RDK_LOG_INFO, WPA3 security mode is not enabled in VAP %lu\n", apIndex));
+             return FALSE;
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index 1963422..2058fad 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -2515,7 +2515,8 @@ struct wifiSecCosaHalMap wifiSecMap[] =
+       {wifi_security_mode_wpa_enterprise,      COSA_DML_WIFI_SECURITY_WPA_Enterprise,           "WPA-Enterprise"},
+       {wifi_security_mode_wpa2_enterprise,     COSA_DML_WIFI_SECURITY_WPA2_Enterprise,          "WPA2-Enterprise"},
+       {wifi_security_mode_wpa3_enterprise,     COSA_DML_WIFI_SECURITY_WPA3_Enterprise,          "WPA3-Enterprise"},
+-      {wifi_security_mode_wpa_wpa2_enterprise, COSA_DML_WIFI_SECURITY_WPA_WPA2_Enterprise,      "WPA-WPA2-Enterprise"}
++      {wifi_security_mode_wpa_wpa2_enterprise, COSA_DML_WIFI_SECURITY_WPA_WPA2_Enterprise,      "WPA-WPA2-Enterprise"},
++      {wifi_security_mode_wpa3_pcm,            COSA_DML_WIFI_SECURITY_WPA3_PCM,                 "WPA3-PCM"},
+ };
+ 
+ struct wifiSecEncrCosaHalMap wifiSecEncrMap[] =
+@@ -14027,6 +14028,13 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg        /* Identified by InstanceNumber */
+                                   return ANSC_STATUS_FAILURE;
+                               }
+                               break;
++                          case COSA_DML_WIFI_SECURITY_WPA3_PCM:
++                               rc = strcpy_s(secMode,sizeof(secMode), "WPA3-PCM");
++                               if (rc != 0) {
++                               ERR_CHK(rc);
++                               return ANSC_STATUS_FAILURE;
++                               }
++                               break;
+                           case COSA_DML_WIFI_SECURITY_None:
+                           default:
+                               rc = strcpy_s(secMode,sizeof(secMode), "None");
+@@ -19162,7 +19170,8 @@ wifiDbgPrintf("%s pSsid = %s\n",__FUNCTION__, pSsid);
+ 				  COSA_DML_WIFI_SECURITY_WPA_WPA2_Enterprise |
+ 				  COSA_DML_WIFI_SECURITY_WPA3_Personal |
+ 				  COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition |
+-				  COSA_DML_WIFI_SECURITY_WPA3_Enterprise;
++				  COSA_DML_WIFI_SECURITY_WPA3_Enterprise |
++                  COSA_DML_WIFI_SECURITY_WPA3_PCM;
+ #elif defined(_HUB4_PRODUCT_REQ_)
+     pEntry->Info.ModesSupported = COSA_DML_WIFI_SECURITY_None |
+ 				  COSA_DML_WIFI_SECURITY_WPA2_Personal |
+@@ -19181,11 +19190,13 @@ wifiDbgPrintf("%s pSsid = %s\n",__FUNCTION__, pSsid);
+     radioOperation = getRadioOperationParam(radioIndex);
+     if(radioOperation != NULL)
+     {
+-        pEntry->Info.ModesSupported = (radioOperation->band == WIFI_FREQUENCY_6_BAND) ? COSA_DML_WIFI_SECURITY_WPA3_Personal :
++        pEntry->Info.ModesSupported = (radioOperation->band == WIFI_FREQUENCY_6_BAND) ?
++                                       COSA_DML_WIFI_SECURITY_WPA3_Personal | COSA_DML_WIFI_SECURITY_WPA3_PCM :
+                                       ( (isVapMesh(wlanIndex) == TRUE) ?
+                                         (pEntry->Info.ModesSupported) :
+                                         (pEntry->Info.ModesSupported | COSA_DML_WIFI_SECURITY_WPA3_Personal |
+-                                            COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition) );
++                                            COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition |
++                                            COSA_DML_WIFI_SECURITY_WPA3_PCM) );
+     }
+ #endif
+ #if defined(FEATURE_SUPPORT_EASYMESH_CONTROLLER)
+@@ -19197,7 +19208,8 @@ wifiDbgPrintf("%s pSsid = %s\n",__FUNCTION__, pSsid);
+                                     COSA_DML_WIFI_SECURITY_WPA2_Personal            |
+                                     COSA_DML_WIFI_SECURITY_WPA_WPA2_Personal        |
+                                     COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition |
+-                                    COSA_DML_WIFI_SECURITY_WPA3_Personal);
++                                    COSA_DML_WIFI_SECURITY_WPA3_Personal            |
++                                    COSA_DML_WIFI_SECURITY_WPA3_PCM);
+ #endif // FEATURE_SUPPORT_EASYMESH_CONTROLLER
+     CosaDmlWiFiApSecGetCfg((ANSC_HANDLE)hContext, pSsid, &pEntry->Cfg);
+ 
+@@ -27361,10 +27373,13 @@ int vap_SECCfgUpdateFromDmlToHal(UINT vap_index, PCOSA_DML_WIFI_SSID pWifiSsid,
+ #ifdef WIFI_HAL_VERSION_3
+         case wifi_security_mode_wpa3_personal:
+         case wifi_security_mode_wpa3_transition:
++        case wifi_security_mode_wpa3_pcm:
+             if (vap_cfg->u.bss_info.security.mode == wifi_security_mode_wpa3_personal) {
+                 vap_cfg->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
+             } else if (vap_cfg->u.bss_info.security.mode == wifi_security_mode_wpa3_transition) {
+                 vap_cfg->u.bss_info.security.u.key.type = wifi_security_key_type_psk_sae;
++            } else if (vap_cfg->u.bss_info.security.mode == wifi_security_mode_wpa3_pcm) {
++                vap_cfg->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
+             }
+             rc = strcpy_s(vap_cfg->u.bss_info.security.u.key.key, sizeof(vap_cfg->u.bss_info.security.u.key.key), (char *)pWifiAp->SEC.Cfg.SAEPassphrase);
+             if (rc != EOK) {
+@@ -27699,10 +27714,13 @@ ANSC_STATUS vapGetCfgUpdateFromDmlToHal(rdk_wifi_vap_map_t *tmpWifiVapInfoMap)
+                 break;
+             case wifi_security_mode_wpa3_personal:
+             case wifi_security_mode_wpa3_transition:
++            case wifi_security_mode_wpa3_pcm:
+                 if (wifiVapInfo->u.bss_info.security.mode == wifi_security_mode_wpa3_personal) {
+                     wifiVapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
+                 } else if (wifiVapInfo->u.bss_info.security.mode == wifi_security_mode_wpa3_transition) {
+                     wifiVapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_psk_sae;
++                } else if (wifiVapInfo->u.bss_info.security.mode == wifi_security_mode_wpa3_pcm) {
++                    wifiVapInfo->u.bss_info.security.u.key.type = wifi_security_key_type_sae;
+                 }
+                 rc = strcpy_s(wifiVapInfo->u.bss_info.security.u.key.key, sizeof(wifiVapInfo->u.bss_info.security.u.key.key), (char *)pWifiAp->SEC.Cfg.SAEPassphrase);
+                 if (rc != EOK) {
+@@ -27961,6 +27979,7 @@ ANSC_STATUS wifiRadioVapInfoValidation(UINT vapIndex, wifi_vap_info_t *pWifiVapI
+     case wifi_security_mode_wpa_wpa2_personal:
+     case wifi_security_mode_wpa3_personal:
+     case wifi_security_mode_wpa3_transition:
++    case wifi_security_mode_wpa3_pcm:
+         //Passphrase
+         len = strlen(pWifiVapInfo->u.bss_info.security.u.key.key);
+         if ((len < 8) || (len > 63)) {
+@@ -27999,7 +28018,8 @@ ANSC_STATUS wifiRadioVapInfoValidation(UINT vapIndex, wifi_vap_info_t *pWifiVapI
+     }
+ 
+     if ((wifiRadioOperParam->band == WIFI_FREQUENCY_6_BAND) && ((pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_personal) &&
+-                (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_enterprise) && (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_transition)))
++                (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_enterprise) && (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_transition)) &&
++                (pWifiVapInfo->u.bss_info.security.mode != wifi_security_mode_wpa3_pcm))
+     {
+         CcspWifiTrace(("RDK_LOG_ERROR, %s Input radioIndex = %d with 6G Band doesnot support non WPA3 Mode: %d\n", __FUNCTION__, pWifiVapInfo->radio_index, pWifiVapInfo->u.bss_info.security.mode));
+         return ANSC_STATUS_FAILURE;
+@@ -32520,6 +32540,7 @@ static const WIFI_SECURITY_PAIR wifi_sec_type_table[] = {
+   { "WPA3-Personal",       COSA_DML_WIFI_SECURITY_WPA3_Personal },
+   { "WPA3-Personal-Transition",  COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition },
+   { "WPA3-Enterprise",     COSA_DML_WIFI_SECURITY_WPA3_Enterprise },
++  { "WPA3-PCM",  COSA_DML_WIFI_SECURITY_WPA3_PCM },
+ };
+ 
+ #define NUM_WIFI_SEC_TYPES (sizeof(wifi_sec_type_table)/sizeof(wifi_sec_type_table[0]))
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.h b/source/TR-181/sbapi/cosa_wifi_apis.h
+index 1ed6765..f0e22db 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.h
++++ b/source/TR-181/sbapi/cosa_wifi_apis.h
+@@ -322,7 +322,8 @@ _COSA_DML_WIFI_SECURITY
+     COSA_DML_WIFI_SECURITY_WPA_WPA2_Enterprise             = 0x00000100,
+     COSA_DML_WIFI_SECURITY_WPA3_Personal                   = 0x00000200,
+     COSA_DML_WIFI_SECURITY_WPA3_Personal_Transition        = 0x00000400,
+-    COSA_DML_WIFI_SECURITY_WPA3_Enterprise                 = 0x00000800
++    COSA_DML_WIFI_SECURITY_WPA3_Enterprise                 = 0x00000800,
++    COSA_DML_WIFI_SECURITY_WPA3_PCM                        = 0x00002000,
+ }
+ COSA_DML_WIFI_SECURITY, *PCOSA_DML_WIFI_SECURITY;
+ 
+-- 
+2.34.1
+
