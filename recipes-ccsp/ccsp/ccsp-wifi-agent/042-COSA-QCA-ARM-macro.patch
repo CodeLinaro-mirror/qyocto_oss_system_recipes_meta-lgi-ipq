@@ -943,7 +943,7 @@ index 8e6caf3..74eda87 100644
      static unsigned int num_devs = 0;
  
 -#if !defined(_CBR_PRODUCT_REQ_) && !defined(_HUB4_PRODUCT_REQ_) && !defined(DUAL_CORE_XB3) && !(defined (_XB7_PRODUCT_REQ_) && defined (_COSA_BCM_ARM_)) && !defined(_LG_MV1_CELENO_) && !defined(_LG_MV1_QCA_)
-+#if !defined(_CBR_PRODUCT_REQ_) && !defined(_HUB4_PRODUCT_REQ_) && !defined(DUAL_CORE_XB3) && !(defined (_XB7_PRODUCT_REQ_) && (defined (_COSA_BCM_ARM_) || defined(_COSA_QCA_ARM_))) && !defined(_LG_MV1_CELENO_) && !defined(_LG_MV1_QCA_)
++#if !defined(_CBR_PRODUCT_REQ_) && !defined(_HUB4_PRODUCT_REQ_) && !defined(DUAL_CORE_XB3) && !(defined (_XB7_PRODUCT_REQ_) && defined (_COSA_BCM_ARM_)) && !defined(_LG_MV1_CELENO_) && !defined(_LG_MV1_QCA_) && !defined(_COSA_QCA_ARM_)
      unsigned int i = 0;
      static unsigned int current_dev = 0;
      static int last_valid_dev = 0;
