@@ -13,6 +13,7 @@ CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq54xx", " -DMAX_NUM_RADIOS=${N
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq53xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq95xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq95xx", " -D_PLATFORM_IPQ95xx", " ", d)}"
+CFLAGS += " -D_2_5G_ETHERNET_SUPPORT_ "
 
 
 SRC_URI += " \
