@@ -1,0 +1,27 @@
+From: Sandhya K S <sandhyks@qti.qualcomm.com>
+Date: Mon Oct 06 00:41:19 2025 +0530
+Subject: eth-agent: Support handling erouter0 interface
+Signed-off-by: Sandhya K S <sandhyks@qti.qualcomm.com>
+
+diff --git a/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_arm.c b/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_arm.c
+index 38269fe..d25971d 100644
+--- a/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_arm.c
++++ b/source/TR-181/board_sbapi/source-arm/cosa_ethernet_apis_arm.c
+@@ -216,7 +216,7 @@ static CosaEthInterfaceInfo g_EthEntriesStatic[] =
+     {g_EthIntSInfoStatic + 1, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 1, {0}},
+     {g_EthIntSInfoStatic + 2, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 2, {0}},
+     {g_EthIntSInfoStatic + 3, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 3, {0}},
+-    {g_EthIntSInfoStatic + 4, {'\0'}, 0, 0, &ifFuncs, NULL,          {0}},
++    {g_EthIntSInfoStatic + 4, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 4, {0}},
+     {g_EthIntSInfoStatic + 5, {'\0'}, 0, 0, &ifFuncs, NULL,          {0}},
+ #if defined(INTEL_PUMA7) && !defined(_ARRIS_XB6_PRODUCT_REQ_)
+     {g_EthIntSInfoStatic + 6, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 4, {0}},
+@@ -228,7 +228,7 @@ static CosaEthInterfaceInfo g_EthEntriesStatic[] =
+     {g_EthIntSInfoStatic + 2, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 2, {0}},
+     {g_EthIntSInfoStatic + 3, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 3, {0}},
+     {g_EthIntSInfoStatic + 4, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 4, {0}},
+-    {g_EthIntSInfoStatic + 5, {'\0'}, 0, 0, &ifFuncs, NULL,          {0}},
++    {g_EthIntSInfoStatic + 5, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 5, {0}},
+     {g_EthIntSInfoStatic + 6, {'\0'}, 0, 0, &ifFuncs, NULL,          {0}},
+ #elif defined(ETH_6_PORTS)
+     {g_EthIntSInfoStatic + 0, {'\0'}, 0, 0, &swFuncs, g_PortIDs + 0, {0}},
