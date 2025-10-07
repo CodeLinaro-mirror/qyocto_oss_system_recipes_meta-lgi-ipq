@@ -2,6 +2,7 @@ CFLAGS_append = " -D_PLATFORM_IPQ_ "
 FILESEXTRAPATHS_prepend := "${THISDIR}:"
 
 SRC_URI += " file://002-wanmgr-bcast.patch \
+             file://003-lowerlayer-update-to-pam.patch \
 	   "
 
 do_install:append () {
