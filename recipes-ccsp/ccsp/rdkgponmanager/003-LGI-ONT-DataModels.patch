@@ -11,7 +11,7 @@ diff --git a/source/TR-181/include/gpon_apis.h b/source/TR-181/include/gpon_apis
 index de57974..586fe17 100644
 --- a/source/TR-181/include/gpon_apis.h
 +++ b/source/TR-181/include/gpon_apis.h
-@@ -419,6 +419,13 @@ _DML_TR69
+@@ -419,6 +419,14 @@ _DML_TR69
  }
  DML_TR69, *PDML_TR69;
  
@@ -19,6 +19,7 @@ index de57974..586fe17 100644
 +{
 +    ULONG Status;
 +    ULONG Mode;
++    ULONG EncryptionStatus;
 +    ULONG StandardCompliance;
 +} DML_ONT, *PDML_ONT;
 +
@@ -460,18 +461,18 @@ index 8dfd050..823526e 100644
  ANSC_STATUS Map_hal_dml_alarm(DML_ALARM* pGponAlarm, char* ParamName, char* pValue)
  {
      ANSC_STATUS retStatus = ANSC_STATUS_FAILURE;
-@@ -1069,3 +1075,176 @@ ANSC_STATUS Map_hal_dml_tr69(PDML_TR69 gponTr69,char * ParamName, char * pValue)
+@@ -1069,3 +1075,190 @@ ANSC_STATUS Map_hal_dml_tr69(PDML_TR69 gponTr69,char * ParamName, char * pValue)
      
      return retStatus;
  }
 +
 +// LGI-ONT
 +ANSC_STATUS Map_hal_dml_ont(PDML_ONT pOnt,const char* ParamName,const char* ParamValue)
-+{
++{ 
 +    ANSC_STATUS retStatus = ANSC_STATUS_FAILURE;
 +
-+    if (strstr(ParamName, "Status"))
-+    {
++    if (strcmp(ParamName, "Device.X_LGI-COM_ONT.Status") == 0)
++    { 
 +        if (strcmp(ParamValue, "Initial state") == 0){
 +            pOnt->Status = 0;
 +	    retStatus = ANSC_STATUS_SUCCESS;}
@@ -512,6 +513,20 @@ index 8dfd050..823526e 100644
 +        else if (strcmp(ParamValue, "XGSPON") == 0){
 +            pOnt->Mode = 2;}
 +    }
++   else if (strstr(ParamName, "EncryptionStatus")){
++    if (strcmp(ParamValue, "Bidirectional") == 0){
++            pOnt->EncryptionStatus = 2;
++           retStatus = ANSC_STATUS_SUCCESS;}
++   else if (strcmp(ParamValue, "Upstream") == 0){
++            pOnt->EncryptionStatus = 0;
++           retStatus = ANSC_STATUS_SUCCESS;}
++   else if (strcmp(ParamValue, "Downstream") == 0){
++            pOnt->EncryptionStatus = 1;
++           retStatus = ANSC_STATUS_SUCCESS;}
++   else{
++            pOnt->EncryptionStatus = 3; // "Off" or unknown
++           retStatus = ANSC_STATUS_SUCCESS;}
++   }
 +    else if (strstr(ParamName, "StandardCompliance"))
 +    {
 +	//XGPON - ITU-T G.987 or ITU-T G.9807.1 
@@ -637,3 +652,17 @@ index 8dfd050..823526e 100644
 +
 +    return retStatus;
 +}
+diff --git a/source/TR-181/middle_layer_src/gponmgr_dml_func.c b/source/TR-181/middle_layer_src/gponmgr_dml_func.c
+index 83b1f08..ef00dec 100644
+--- a/source/TR-181/middle_layer_src/gponmgr_dml_func.c
++++ b/source/TR-181/middle_layer_src/gponmgr_dml_func.c
+@@ -1990,7 +1990,7 @@ BOOL X_LGI_COM_ONT_GetParamUlongValue(ANSC_HANDLE hInsContext,char* ParamName,UL
+         }
+         else if (strcmp(ParamName, "EncryptionStatus") == 0)
+         {
+-            *puLong= 3;
++            *puLong= pOnt->EncryptionStatus;
+             ret = TRUE;
+         }
+         else if (strcmp(ParamName, "Mode") == 0)
+
