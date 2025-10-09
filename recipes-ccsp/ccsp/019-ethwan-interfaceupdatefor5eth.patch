@@ -1,0 +1,30 @@
+From 99ba28e8cbc0b72889f9d7a662a8e9d575f6827d Mon Sep 17 00:00:00 2001
+From: Mano D <mdevadas@qti.qualcomm.com>
+Date: Tue, 14 Oct 2025 15:29:15 +0530
+Subject: [PATCH] EthWAN Interface Update for eth5 interface
+
+Signed-off-by: Mano D <mdevadas@qti.qualcomm.com>
+---
+ ccsp_hal_ethsw.h | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/ccsp_hal_ethsw.h b/ccsp_hal_ethsw.h
+index 2fcadde..84d408f 100644
+--- a/ccsp_hal_ethsw.h
++++ b/ccsp_hal_ethsw.h
+@@ -152,8 +152,12 @@
+ #if defined (_SCER11BEL_PRODUCT_REQ_)
+ #define ETHWAN_DEF_INTF_NUM 5
+ #else
++#if defined _PLATFORM_IPQ95xx
++#define ETHWAN_DEF_INTF_NUM 0
++#else
+ #define ETHWAN_DEF_INTF_NUM 4
+ #endif
++#endif
+ #elif defined (ETH_4_PORTS)
+ #if defined(_XB10_PRODUCT_REQ_)
+ #define ETHWAN_DEF_INTF_NUM 1
+-- 
+2.34.1
+
