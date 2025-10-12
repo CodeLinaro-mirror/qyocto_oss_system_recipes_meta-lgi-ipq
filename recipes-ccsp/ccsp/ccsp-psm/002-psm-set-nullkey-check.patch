@@ -1,0 +1,32 @@
+From 1b06bcf4e35e3713fead4155b330299a47825cea Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Tue, 14 Oct 2025 11:08:54 +0530
+Subject: [PATCH 1/1] [ccsp-psm] PSM crash
+
+Reason for change: PSM is crashing
+when LAN mode is changed in the below
+order:
+router->bridge-static->router->bridge-static
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source/Ssp/ssp_dbus.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/source/Ssp/ssp_dbus.c b/source/Ssp/ssp_dbus.c
+index 4406450..2e0182e 100644
+--- a/source/Ssp/ssp_dbus.c
++++ b/source/Ssp/ssp_dbus.c
+@@ -936,6 +936,10 @@ int  setParameterValues(
+ 
+     for ( i = 0; i < size; i++ )
+     {
++        if ((val[i].parameterName == NULL) || (strlen(val[i].parameterName) == 0) ) {
++            CcspTraceError(("setParameterValues- val[%d].parameterName is NULL\n", i));
++            continue;
++        }
+ 	if (get_psm_type_from_name(val[i].parameterName, &type, &index))
+         {
+ 	    if(index == FACTORY_RESET)
+-- 
+2.34.1
+
