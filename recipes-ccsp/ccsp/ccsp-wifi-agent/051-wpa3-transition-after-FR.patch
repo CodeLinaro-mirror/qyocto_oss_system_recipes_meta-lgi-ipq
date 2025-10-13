@@ -1,0 +1,31 @@
+From 1518075408f4d7ef90aa68b5bb4fb0f446a67173 Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Mon, 13 Oct 2025 13:06:48 +0530
+Subject: [PATCH] [meta-lgi-ipq] Enable RFC Feature - WPA3_Personal_Transition
+
+Reason For Change - 1. WPA3_Personal_Transition should be enabled
+                       by deafult as vaps are up in WPA3-Personal-Transition mode
+                    2. After FR, vaps should come up in WPA3-Personal-Transition mode
+
+Change-Id: I53a71ef296ef294cf68037303686c83b4079cfa4
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+ recipes-ccsp/ccsp/ccsp-psm/bbhm_def_cfg_ipq.xml     |  2 +-
+ recipes-ccsp/ccsp/ccsp-wifi-agent.bbappend          |  1 +
+ .../051-wpa3-transition-after-FR.patch              | 13 +++++++++++++
+ 3 files changed, 15 insertions(+), 1 deletion(-)
+ create mode 100644 recipes-ccsp/ccsp/ccsp-wifi-agent/051-wpa3-transition-after-FR.patch
+
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -4787,7 +4787,7 @@ CosaDmlWiFiSetDefaultApSecCfg
+                 return ANSC_STATUS_FAILURE;
+             }
+ 
+-            security.mode = wifi_security_mode_wpa2_personal;
++            security.mode = wifi_security_mode_wpa3_transition;
+             security.mfp = wifi_mfp_cfg_disabled;
+             security.u.key.type = wifi_security_key_type_psk_sae;
+         }
