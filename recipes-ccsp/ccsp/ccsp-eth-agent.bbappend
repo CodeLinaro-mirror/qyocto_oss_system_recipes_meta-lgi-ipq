@@ -21,4 +21,5 @@ CFLAGS += " -D_2_5G_ETHERNET_SUPPORT_ "
 SRC_URI += " \
 	     file://003-Ethagent-eth-interface-name-change.patch \
         file://020-10G_wan_port_change_alder_cosa_ethernet.patch \
-        file://021-Ethagent-switch-port-handling.patch"
+        file://021-Ethagent-switch-port-handling.patch \
+	file://023-Ethagent-erouter0-support.patch"
