@@ -164,16 +164,17 @@ modifyFileWithTimestamp()
         test3=0
         test4=0
 
-        test1=`expr match $f $FILES1`
-        test2=`expr match $f $FILES2`
-        test3=`expr match $f $rebootLog`
-        test4=`expr match $f $ablReasonLog`
+        test1=`expr match "$f" "$FILES1"`
+        test2=`expr match "$f" "$FILES2"`
+        test3=`expr match "$f" "$rebootLog"`
+        test4=`expr match "$f" "$ablReasonLog"`
 
-        if [ $test1 -gt 0 -o $test2 -gt 0 -o $test3 -gt 0 -o $test4 -gt 0 ];  then
+        if [ "$test1" -gt 0 ] || [ "$test2" -gt 0 ] || [ "$test3" -gt 0 ] || [ "$test4" -gt 0 ];  then
             echo "`/bin/timestamp` Processing file...$f"  >> $LOG_PATH/dcmscript.log
         else
-            mv $f $dt$f
+            mv "$f" "$dt$f"
         fi
+
     done
     #cp /version.txt ./$dt$VERSION
 }
@@ -319,7 +320,7 @@ uploadLogOnReboot()
                 cp $LOG_FILE $RpiMacAddress-Logs-$LOG_FILE
 		 if [ "$uploadProtocolla" != "TFTP" ];then
                      echo "before HTTP log upload"
-		     HTTPLOGUPLOADURL=`cat /tmp/DCMSettings.conf | grep -i "urn:settings:LogUploadSettings:RepositoryURL" | cut -d "=" -f2`
+		     HTTPLOGUPLOADURL=`cat /tmp/DCMSettings.conf | grep -i "urn:settings:LogUploadSettings:UploadRepository:URL" | cut -d "=" -f2`
                      if [ "$HTTPLOGUPLOADURL" == "" ]; then
                          echo "No HTTP URL configured in xconf,going with internal one !!"
                          HTTPLOGUPLOADURL=$DCM_LA_SERVER_URL
@@ -330,7 +331,7 @@ uploadLogOnReboot()
                      #echo_t "CURL_CMD http proto log upload: $CURL_CMD" >> $DCM_LOG_FILE
                      echo "------CURL_CMD2:"$CURL_CMD
                      HTTP_CODE=`result= eval $CURL_CMD`
-                     http_code=$(echo $HTTP_CODE | cut -d "." -f 2)
+                     http_code=$(echo $HTTP_CODE | grep -o '[0-9]\{3\}$')
                      echo "http_code is :"$http_code
                      if [ $http_code -eq 200 ] ; then
                          echo "HTTP log upload succeded!!!!!!!!!!!!!!!!!"
@@ -341,7 +342,7 @@ uploadLogOnReboot()
                              echo "Trying to upload log file..."
                              CURL_CMD="curl -w '%{http_code}\n' -F filename=@$PREV_LOG_PATH/$RpiMacAddress-Logs-$LOG_FILE '$HTTPLOGUPLOADURL' --connect-timeout 100 -m 100"
                              HTTP_CODE=`result= eval $CURL_CMD`
-                             http_code_la=$(echo $HTTP_CODE | cut -d "." -f 2)
+                             http_code_la=$(echo $HTTP_CODE | grep -o '[0-9]\{3\}$')
                              echo "http_code is :"$http_code_la
                              if [ "$http_code_la" != "200" ]; then
                                    echo "Error in uploading log file"
@@ -351,7 +352,7 @@ uploadLogOnReboot()
                              fi
                              loguploadRetryCount=`expr $loguploadRetryCount + 1`
                          done
-                             if [ $loguploadRetryCount -eq 2]; then
+                             if [ "$loguploadRetryCount" -eq 2 ]; then
                                  echo "HTTP log upload failed!!!!!!!!!!!!!!!!!"
                              fi
                       fi

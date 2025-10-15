@@ -1,0 +1,29 @@
+From: Hariharasudhan Rajkumar <hrajkuma@qti.qualcomm.com>
+Date: Mon, 8 Sep 2025 16:01:43 +0530
+Subject: GetConfigFile bin is not used by the ipq and which
+is not opensourced code, therefore disabled in the script to support log
+upload.
+Signed-off-by: Hariharasudhan Rajkumar <hrajkuma@qti.qualcomm.com>
+
+diff --git a/DCMscript.sh b/DCMscript.sh
+index ddec82b..70b2d24 100755
+--- a/DCMscript.sh
++++ b/DCMscript.sh
+@@ -106,10 +106,10 @@ fi
+ 
+ PEER_COMM_ID="/tmp/elxrretyt-dcm.swr"
+ 
+-if [ ! -f /usr/bin/GetConfigFile ];then
+-    echo "Error: GetConfigFile Not Found"
+-    exit 127
+-fi
++#if [ ! -f /usr/bin/GetConfigFile ];then
++#    echo "Error: GetConfigFile Not Found"
++#    exit 127
++#fi
+ 
+ IDLE_TIMEOUT=30
+ 
+-- 
+2.34.1
+

@@ -14,6 +14,7 @@ SRC_URI += "file://run_rm_key.sh \
 	    file://dcm-log.service \
 	    file://log_agent.service \
 	    file://001-Captive_Portal_Webgui_arm.patch \
+	    file://002-DCM_Script_GetConfigFile.patch \
            "
 
 do_install_append() {
@@ -23,7 +24,6 @@ do_install_append() {
        	install -d ${D}/rdklogger
         install -m 0644 ${WORKDIR}/device.properties ${D}${sysconfdir}
         install -m 0755 ${WORKDIR}/run_rm_key.sh ${D}${base_libdir}/rdk/
-	ln -sf /rdklogger/DCMscript.sh ${D}${base_libdir}/rdk/
         install -m 0755 ${WORKDIR}/ntpd.service ${D}${systemd_unitdir}/system/
         install -m 0755 ${WORKDIR}/webpabroadband.service ${D}${systemd_unitdir}/system/
         install -m 0755 ${WORKDIR}/utopia.service ${D}${systemd_unitdir}/system/
