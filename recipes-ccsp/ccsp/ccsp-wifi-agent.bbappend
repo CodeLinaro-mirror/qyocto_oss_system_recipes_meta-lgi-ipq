@@ -121,6 +121,7 @@ SRC_URI_append = " \
     file://050-wpa3-pcm-support.patch \
     file://050_add_gcmp_encryption_support.patch \
     file://051-wpa3-transition-after-FR.patch \
+    file://052-lgi-security-reset-fix.patch \
     "
 do_configure_prepend() {
     sed -ni '/History/{x;d;};1h;1!{x;p;};${x;p;}' ${S}/config-atom/TR181-WiFi-USGv2.XML
