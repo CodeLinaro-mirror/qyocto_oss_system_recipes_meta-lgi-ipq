@@ -1,0 +1,24 @@
+From be52fac8dd45398043c778fbd7de16bea71a4243 Mon Sep 17 00:00:00 2001
+From: Sandhya K S <sandhyks@qti.qualcomm.com>
+Date: Thu, 16 Oct 2025 21:02:46 +0530
+Subject: [PATCH] [meta-lgi-ipq] : Wi-Fi bandwidth not returning to default
+ after factory reset
+
+Change-Id: Ib3951e0c5c84dbe6db8190b625cb7f23a3eae35e
+Signed-off-by: Sandhya K S <sandhyks@qti.qualcomm.com>
+---
+
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -8798,6 +8798,9 @@ fprintf(stderr, "+++++++++++++++++++++ w
+                 CosaDmlWiFiGetSSIDFactoryResetPsmData(apIndex-1, apIndex); 
+ #endif
+ 	}
++
++    wifi_createInitialConfigFiles_SingleRadio(radioIndex-1);
++
+     // Bring Radios Up again if we aren't doing PowerSaveMode
+     if (needRestart &&
+ 		gRadioPowerSetting != COSA_DML_WIFI_POWER_DOWN &&
