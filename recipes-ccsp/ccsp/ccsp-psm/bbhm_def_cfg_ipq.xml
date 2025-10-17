@@ -2644,4 +2644,28 @@
   <Record name="dmsb.pppmanager.if.1.LowerLayer" type="astr">Device.Ethernet.X_RDK_Interface.1</Record>
   <Record name="dmsb.pppmanager.if.1.ServiceName" type="astr">erouter0</Record>
   <Record name="dmsb.pppmanager.if.1.linktype" type="astr">PPPoE</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.1.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.2.MLDUnit" type="astr">0</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.3.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.4.MLDUnit" type="astr">1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.5.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.6.MLDUnit" type="astr">2</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.7.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.8.MLDUnit" type="astr">3</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.9.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.10.MLDUnit" type="astr">4</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.11.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.12.MLDUnit" type="astr">5</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.13.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.14.MLDUnit" type="astr">6</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.15.MLDUnit" type="astr">-1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.16.MLDUnit" type="astr">7</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.17.MLDUnit" type="astr">0</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.18.MLDUnit" type="astr">1</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.19.MLDUnit" type="astr">2</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.20.MLDUnit" type="astr">3</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.21.MLDUnit" type="astr">4</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.22.MLDUnit" type="astr">5</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.23.MLDUnit" type="astr">6</Record>
+  <Record name="eRT.com.cisco.spvtg.ccsp.tr181pa.Device.WiFi.SSID.24.MLDUnit" type="astr">7</Record>
   </Provision>
