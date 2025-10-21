@@ -1,0 +1,30 @@
+From 8ddaecd3212d593511fac25cd9e68e49aaf7281a Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Sat, 25 Oct 2025 17:59:00 +0530
+Subject: [PATCH 1/1] [meta-lgi-ipq] : Beacon Interval not reset
+
+Reason for change:  Set beacon intvl
+to default value after factory reset in
+the PSM database.
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source/TR-181/sbapi/cosa_wifi_apis.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/source/TR-181/sbapi/cosa_wifi_apis.c b/source/TR-181/sbapi/cosa_wifi_apis.c
+index f6c1b91..1d8b29e 100644
+--- a/source/TR-181/sbapi/cosa_wifi_apis.c
++++ b/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -10265,6 +10265,9 @@ printf("%s: resetSSID[%d] = %d \n", __FUNCTION__, i-1,  resetSSID[i-1]);
+     for (i = 1; i <= MAX_NUM_RADIOS; i++) {
+             snprintf(recName, sizeof(recName), TransmitPower, i);
+             PSM_Del_Record(bus_handle,g_Subsystem,recName);
++
++	    snprintf(recName, sizeof(recName), BeaconInterval, i);
++	    PSM_Del_Record(bus_handle,g_Subsystem,recName);
+     }
+ 
+     // Delete PSM entries for Wifi Primary SSIDs related values
+-- 
+2.34.1
+
