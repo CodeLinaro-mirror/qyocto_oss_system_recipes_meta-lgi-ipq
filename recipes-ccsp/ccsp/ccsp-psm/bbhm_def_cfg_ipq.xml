@@ -57,7 +57,7 @@
   <Record name="Device.DeviceInfo.X_RDK_RFC.Feature.OffChannelScan.Enable" type="astr">0</Record>
   <Record name="Device.WiFi.Radio.2.Radio_X_RDK_OffChannelNchannel" type="astr">0</Record>
   <Record name="dmsb.device.deviceinfo.X_RDKCENTRAL-COM_RFC.Feature.HTTPSConfigDownload.Enabled" type="astr">0</Record>
-  <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.WPA3_Personal_Transition.Enable" type="astr" contentType="bool">0</Record>
+  <Record name="Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.WPA3_Personal_Transition.Enable" type="astr" contentType="bool">1</Record>
 
   <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.WPSPin" type="astr">12345678</Record>
   <Record name="eRT.com.cisco.spvtg.ccsp.Device.WiFi.VlanCfgVerion" type="astr">2</Record>
