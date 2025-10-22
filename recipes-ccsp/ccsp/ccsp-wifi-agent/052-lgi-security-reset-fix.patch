@@ -1,0 +1,28 @@
+From ff495232b6ede67691fa9848327bf33d9ddf9aeb Mon Sep 17 00:00:00 2001
+From: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+Date: Thu, 16 Oct 2025 18:02:47 +0530
+Subject: [PATCH] [ccsp-wifi-agent] : SecMode value should be updated in reset
+                                     case to ensure wifi_setApSecurityModeEnabled
+                                     sets correct value again
+
+Change-Id: Ia2b27e4424d9ec9e42000fbcc99474f6a39a5968
+Signed-off-by: Shreshtha Chourasia <schouras@qti.qualcomm.com>
+---
+
+Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
+===================================================================
+--- git.orig/source/TR-181/sbapi/cosa_wifi_apis.c
++++ git/source/TR-181/sbapi/cosa_wifi_apis.c
+@@ -14120,6 +14120,12 @@ PCOSA_DML_WIFI_RADIO_CFG    pCfg
+ 			wifi_getApSecurity (vapIndex, &tempVapInfo->u.bss_info.security);
+ 			pWifiAp->SEC.Cfg.bReset  = FALSE;
+ 			memcpy(&tmpWifiVapInfoMap.vap_array[vapCount].u.bss_info.security, &tempVapInfo->u.bss_info.security, sizeof(wifi_vap_security_t));
++            for (i = 0 ; i < ARRAY_SZ(wifiSecMap) ; ++i)
++            {
++                if (tmpWifiVapInfoMap.vap_array[vapCount].u.bss_info.security.mode == wifiSecMap[i].cosaSecCfgMethod) {
++                    strlcpy(secMode, wifiSecMap[i].wifiSecType, sizeof(secMode));
++                }
++            }
+ 			CcspWifiTrace(("RDK_LOG_WARN,%s WiFi security settings are reset to their factory default values \n ",__FUNCTION__));
+ 		}
+             }
