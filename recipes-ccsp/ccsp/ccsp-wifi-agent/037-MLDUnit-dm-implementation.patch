@@ -405,17 +405,17 @@ Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
          }
  
          if (isVapApply == TRUE)
-@@ -29589,7 +29829,9 @@ ANSC_STATUS rdkWifiConfigInit()
+@@ -29587,7 +29827,9 @@ ANSC_STATUS rdkWifiConfigInit()
      ANSC_STATUS retRdkWifiConfigInit =  ANSC_STATUS_SUCCESS;
      wifi_radio_operationParam_t tempWifiRadioOperParamDb;
      int retPsmGet = CCSP_SUCCESS;
 +    char recName[256]={0};
      char *strValue = NULL;
-+    int mldunit = -1;
++    char mld_value[VALUE_BUFFER_SIZE] = {0};
  
      if (CallOnce)
      {
-@@ -29742,10 +29984,24 @@ ANSC_STATUS rdkWifiConfigInit()
+@@ -29740,10 +29982,20 @@ ANSC_STATUS rdkWifiConfigInit()
              gRadioCfg[radioIndex].vaps.rdk_vap_array[vapCount].vap_index = vapIndex;
  
              //Update the PSM values for a vapIndex
@@ -431,16 +431,12 @@ Index: git/source/TR-181/sbapi/cosa_wifi_apis.c
 +            /*MLDUnit*/
 +            memset(recName, 0, sizeof(recName));
 +            snprintf(recName, sizeof(recName), MLDUnit, vapIndex + 1);
-+            retPsmGet = PSM_Get_Record_Value2(bus_handle,g_Subsystem, recName, NULL, &strValue);
-+            if (retPsmGet == CCSP_SUCCESS) {
-+                mldunit = _ansc_atoi(strValue);
-+                if (mldunit != gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id) {
-+                    gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = mldunit;
-+                }
-+                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
++            snprintf(mld_value, sizeof(mld_value), "%d", gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id);
++            if (PSM_Set_Record_Value2(bus_handle, g_Subsystem, recName, ccsp_string, mld_value) != CCSP_SUCCESS)
++            {
++                CcspWifiTrace(("RDK_LOG_ERROR, %s: fail to set MLDUnit PSM record !\n", __FUNCTION__));
++                return FALSE;
 +            }
-+            else
-+                gRadioCfg[radioIndex].vaps.vap_array[vapCount].u.bss_info.mld_info.common_info.mld_id = -1;
          }
  
          //Note : If one Vap changed, apply changes to all the vaps present in that radio
