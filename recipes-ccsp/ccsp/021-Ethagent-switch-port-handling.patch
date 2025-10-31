@@ -1,38 +1,48 @@
 From: Sandhya K S <sandhyks@qti.qualcomm.com>
-Date: Mon Oct 06 00:41:19 2025 +0530
-Subject: Ethagent : Support internal switch handling
+Date: Mon Oct 31 00:41:19 2025 +0530
+Subject: ccsp-eth-agent : Fix for current bit rate retrieval
 Signed-off-by: Sandhya K S <sandhyks@qti.qualcomm.com>
 
-
 diff --git a/source/TR-181/middle_layer_src/cosa_ethernet_interface_dml.c b/source/TR-181/middle_layer_src/cosa_ethernet_interface_dml.c
-index ef7ab6e..6ae4e73 100644
+index ef7ab6e..24aa196 100644
 --- a/source/TR-181/middle_layer_src/cosa_ethernet_interface_dml.c
 +++ b/source/TR-181/middle_layer_src/cosa_ethernet_interface_dml.c
-@@ -425,6 +425,9 @@ Interface_GetParamStringValue
+@@ -425,6 +425,8 @@ Interface_GetParamStringValue
      PCOSA_DML_ETH_PORT_FULL         pEthernetPortFull = (PCOSA_DML_ETH_PORT_FULL)hInsContext;
      char assocDeviceMacList[(17 * ETH_INTERFACE_MAX_ASSOC_DEVICES) + 1];
      errno_t rc = -1;
-+    char* sw_port_name="eth1";
++    char sw_port_name[5];
 +    int instance;
-+
  
      /* check the parameter name and return the corresponding value */
      if (strcmp(ParamName, "Alias") == 0)
-@@ -436,6 +439,22 @@ Interface_GetParamStringValue
+@@ -436,6 +438,34 @@ Interface_GetParamStringValue
  
      if (strcmp(ParamName, "Name") == 0)
      {
 +	instance = pEthernetPortFull->Cfg.InstanceNumber;
-+/*	For IPQ54xx and IPQ53xx for interface instance 1 which is eth1
-+ *	is actually an internal switch with 4 ports
-+ *	so below mapping is required for the Name
-+ *	interface 1 - eth1 port1
-+ *	interface 2 - eth1 port2
-+ *	interface 3 - eth1 port3
-+ *	interface 4 - eth1 port4
-+ */
-+#if defined(_PLATFORM_IPQ54xx) || defined(_PLATFORM_IPQ53xx)
++	/* For IPQ53XX, interface instance 1 (eth1) is a switch device
++	 * Interface.1 is eth1-port1
++	 * Interface.2 is eth1-port2
++	 * Interface.3 is eth1-port3
++	 * Interface.4 is eth1-port4
++	 * For IPQ54xx, interface instance 2 (eth2) is a switch device
++	 * Interface.2 is eth2-port1
++	 * Interface.3 is eth2-port2
++	 * Interface.4 is eth2-port3
++	 * Interface.5 is eth2-port4
++	 */
++
++#if defined(_PLATFORM_IPQ53xx)
++	strlcpy(sw_port_name, "eth1", sizeof(sw_port_name));
 +	if ((instance == 1) || (instance == 2) || (instance == 3) || (instance == 4))
++	{
++		AnscCopyString(pValue, sw_port_name);
++		return 0;
++	}
++#elif defined(_PLATFORM_IPQ54xx)
++	strlcpy(sw_port_name, "eth2", sizeof(sw_port_name));
++	if ((instance == 2) || (instance == 3) || (instance == 4) || (instance == 5))
 +	{
 +		AnscCopyString(pValue, sw_port_name);
 +		return 0;
