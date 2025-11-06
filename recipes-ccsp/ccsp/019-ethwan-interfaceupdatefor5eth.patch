@@ -16,7 +16,7 @@ index 2fcadde..84d408f 100644
  #if defined (_SCER11BEL_PRODUCT_REQ_)
  #define ETHWAN_DEF_INTF_NUM 5
  #else
-+#if defined _PLATFORM_IPQ95xx
++#if defined (_PLATFORM_IPQ95xx) || defined(_PLATFORM_IPQ54xx)
 +#define ETHWAN_DEF_INTF_NUM 0
 +#else
  #define ETHWAN_DEF_INTF_NUM 4

@@ -13,6 +13,7 @@ CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq54xx", " -DMAX_NUM_RADIOS=${N
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq53xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq95xx", " -DMAX_NUM_RADIOS=${NUM_OF_RADIOS}", " ", d)}"
 CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq95xx", " -DETH_5_PORTS", " ", d)}"
+CFLAGS_append = "${@bb.utils.contains('SOC_T', "ipq54xx", " -DETH_5_PORTS", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq95xx", " -D_PLATFORM_IPQ95xx", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq54xx", " -D_PLATFORM_IPQ54xx", " ", d)}"
 CFLAGS += "${@bb.utils.contains('SOC_T', "ipq53xx", " -D_PLATFORM_IPQ53xx", " ", d)}"
@@ -21,5 +22,5 @@ CFLAGS += " -D_2_5G_ETHERNET_SUPPORT_ "
 
 SRC_URI += " \
 	     file://003-Ethagent-eth-interface-name-change.patch \
-        file://021-Ethagent-switch-port-handling.patch \
-	file://023-Ethagent-erouter0-support.patch"
+	     file://021-Ethagent-switch-port-handling.patch \
+	     file://023-Ethagent-erouter0-support.patch"
