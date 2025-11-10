@@ -1,17 +1,24 @@
-From: Sriraaman C <sriraama@qti.qualcomm.com>
-Date: Thu Dec 5 18:58:57 2024 +0530
-Subject: [recipes-ccsp] 6G Applysettings takes mo time to complete and wifi-agent is failing in Miami Pebble.
-Signed-off-by: Sriraaman C <sriraama@qti.qualcomm.com>
+From 1e975631a02795702149c3b287d69ff544aa6b04 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Mon, 10 Nov 2025 21:53:31 +0530
+Subject: [PATCH 1/1] wifiagent service takes more time with 11be MLO
+
+---
+ systemd_units/ccspwifiagent.service | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/systemd_units/ccspwifiagent.service b/systemd_units/ccspwifiagent.service
-index 4053ed2..b0ddaaa 100644
+index 4053ed2..7418a11 100644
 --- a/systemd_units/ccspwifiagent.service
 +++ b/systemd_units/ccspwifiagent.service
 @@ -30,6 +30,7 @@ EnvironmentFile=/etc/device.properties
  ExecStart=/usr/bin/CcspWifiSsp -subsys $Subsys
  ExecStopPost=/bin/sh -c 'echo "`date`: Stopping/Restarting CcspWifiSsp" >> ${PROCESS_RESTART_LOG}'
  Restart=always
-+TimeoutStartSec=180
++TimeoutStartSec=300
  
  [Install]
  WantedBy=multi-user.target
+-- 
+2.34.1
+
