@@ -124,6 +124,7 @@ SRC_URI_append = " \
     file://052-lgi-security-reset-fix.patch \
     file://053-Bandwidth-restore-post-RadioandApReset.patch \
     file://054-Beacon-interval-FactoryReset.patch \
+    file://055-wifi_monitor-strncat-boundary-check.patch \
     "
 do_configure_prepend() {
     sed -ni '/History/{x;d;};1h;1!{x;p;};${x;p;}' ${S}/config-atom/TR181-WiFi-USGv2.XML

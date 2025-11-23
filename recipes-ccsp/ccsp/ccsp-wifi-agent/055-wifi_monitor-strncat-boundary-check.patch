@@ -1,0 +1,534 @@
+From d97efc0cc842d196be67ed4893fb34d11ea5e495 Mon Sep 17 00:00:00 2001
+From: Akilesh K <akilkart@qti.qualcomm.com>
+Date: Tue, 25 Nov 2025 21:36:17 +0530
+Subject: [PATCH 1/1] [ccspwifiagent] strncat boundary check
+
+Reason for change: prevent buffer overflow
+when the number of clients is more.
+Signed-off-by: Akilesh K <akilkart@qti.qualcomm.com>
+---
+ source/TR-181/sbapi/wifi_monitor.c | 249 ++++++++++++++++++++++-------
+ 1 file changed, 188 insertions(+), 61 deletions(-)
+
+diff --git a/source/TR-181/sbapi/wifi_monitor.c b/source/TR-181/sbapi/wifi_monitor.c
+index 466d422..c031500 100644
+--- a/source/TR-181/sbapi/wifi_monitor.c
++++ b/source/TR-181/sbapi/wifi_monitor.c
+@@ -1019,8 +1019,13 @@ BOOL client_fast_redeauth(unsigned int apIndex, char *mac)
+     return FALSE;
+ }
+ 
++#if defined(_PLATFORM_IPQ_)
++#define MAX_BUFFER 16384
++#define TELEMETRY_MAX_BUFFER 16384
++#else
+ #define MAX_BUFFER 4096
+ #define TELEMETRY_MAX_BUFFER 4096
++#endif
+ int upload_client_telemetry_data(void *arg)
+ {
+     hash_map_t     *sta_map;
+@@ -1157,13 +1162,19 @@ int upload_client_telemetry_data(void *arg)
+        	    while (sta != NULL) {
+                 if (sta->dev_stats.cli_Active == true) {
+ 		    snprintf(tmp, 32, "%s,", to_sta_key(sta->sta_mac, sta_key));
+-		    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
+-		    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(buff) - 1);
++		    if (strlen(buff) < MAX_BUFFER - 1) {
++		        strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++		    }
++		    if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++		        strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++		    }
+ 		    num_devs++;
+ 		}
+ 	        sta = hash_map_get_next(sta_map, sta);
+        	    }
+-       	    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	    if (strlen(buff) < MAX_BUFFER - 1) {
++       	        strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	    }
+        	    // RDKB-28827 don't print this marker if there is no client connected
+             if(0 != num_devs)
+             {
+@@ -1287,13 +1298,19 @@ int upload_client_telemetry_data(void *arg)
+        	while (sta != NULL) {
+ 			if (sta->dev_stats.cli_Active == true) {
+ 				snprintf(tmp, 32, "%d,", sta->dev_stats.cli_RSSI);
+-				strncat(buff, tmp, 128);
+-				strncat(telemetryBuff, tmp, 128);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++				}
++				if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++				    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++				}
+ 			}
+ 
+ 			sta = hash_map_get_next(sta_map, sta);
+        	}
+-       	strncat(buff, "\n", 2);
++       	if (strlen(buff) < MAX_BUFFER - 1) {
++       	    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	}
+        	write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1327,13 +1344,19 @@ int upload_client_telemetry_data(void *arg)
+ 			if (sta->dev_stats.cli_Active == true) {
+ 				rc = sprintf_s(tmp, 64, "%s,", sta->dev_stats.cli_OperatingChannelBandwidth);
+ 				if(rc < EOK) ERR_CHK(rc);
+-				strncat(buff, tmp, 128);
+-				strncat(telemetryBuff, tmp, 128);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++				}
++				if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++				    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++				}
+ 			}
+ 
+ 			sta = hash_map_get_next(sta_map, sta);
+        	}
+-       	strncat(buff, "\n", 2);
++       	if (strlen(buff) < MAX_BUFFER - 1) {
++       	    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	}
+        	write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+         if (isVapPrivate(i))
+@@ -1357,12 +1380,16 @@ int upload_client_telemetry_data(void *arg)
+        		while (sta != NULL) {
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%d,", sta->dev_stats.cli_SignalStrength);
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}	
+@@ -1374,13 +1401,19 @@ int upload_client_telemetry_data(void *arg)
+        		while (sta != NULL) {
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%d,", sta->dev_stats.cli_SNR);
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1407,13 +1440,19 @@ int upload_client_telemetry_data(void *arg)
+                     sta->prev_cli_rx_retries = ((sta->prev_cli_rx_retries <= sta->cli_rx_retries) ? sta->prev_cli_rx_retries : 0);
+ 		    rxretry_diff = sta->cli_rx_retries - sta->prev_cli_rx_retries;
+ 		    snprintf(tmp, 32, "%llu,", rxretry_diff);
+-		    strncat(buff, tmp, 128);
+-		    strncat(telemetryBuff, tmp, 128);
++		    if (strlen(buff) < MAX_BUFFER - 1) {
++		        strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++		    }
++		    if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++		        strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++		    }
+                     sta->prev_cli_rx_retries = sta->cli_rx_retries;
+ 		}
+ 	        sta = hash_map_get_next(sta_map, sta);
+ 	    }
+-	    strncat(buff, "\n", 2);
++	    if (strlen(buff) < MAX_BUFFER - 1) {
++	        strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++	    }
+ 	    write_to_file(wifi_health_log, buff);
+ 	    snprintf(eventName, sizeof(eventName), "WIFIUpRetransCnt_%d_split", compare);
+ 	    t2_event_s(eventName, telemetryBuff);
+@@ -1427,13 +1466,19 @@ int upload_client_telemetry_data(void *arg)
+        	while (sta != NULL) {
+ 			if (sta->dev_stats.cli_Active == true) {
+ 				snprintf(tmp, 32, "%d,", sta->dev_stats.cli_LastDataDownlinkRate);
+-				strncat(buff, tmp, 128);
+-				strncat(telemetryBuff, tmp, 128);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++				}
++				if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++				    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++				}
+ 			}
+             
+ 			sta = hash_map_get_next(sta_map, sta);
+        	}
+-       	strncat(buff, "\n", 2);
++       	if (strlen(buff) < MAX_BUFFER - 1) {
++       	    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	}
+        	write_to_file(wifi_health_log, buff);
+ 
+ #ifdef WIFI_HAL_VERSION_3
+@@ -1458,13 +1503,19 @@ int upload_client_telemetry_data(void *arg)
+        	while (sta != NULL) {
+ 			if (sta->dev_stats.cli_Active == true) {
+ 				snprintf(tmp, 32, "%d,", sta->dev_stats.cli_LastDataUplinkRate);
+-				strncat(buff, tmp, 128);
+-				strncat(telemetryBuff, tmp, 128);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++				}
++				if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++				    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++				}
+ 			}
+             
+ 			sta = hash_map_get_next(sta_map, sta);
+        	}
+-       	strncat(buff, "\n", 2);
++       	if (strlen(buff) < MAX_BUFFER - 1) {
++       	    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       	}
+        	write_to_file(wifi_health_log, buff);
+        	//  "header": "WIFI_RX_1_split", "content": "WIFI_RXCLIENTS_1:", "type": "wifihealth.txt",
+ #ifdef WIFI_HAL_VERSION_3
+@@ -1490,13 +1541,19 @@ int upload_client_telemetry_data(void *arg)
+        		while (sta != NULL) {
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%u,", sta->dev_stats.cli_MaxDownlinkRate);
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1521,13 +1578,19 @@ int upload_client_telemetry_data(void *arg)
+        		while (sta != NULL) {
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%u,", sta->dev_stats.cli_MaxUplinkRate);
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1555,11 +1618,15 @@ int upload_client_telemetry_data(void *arg)
+                         if (sta->dev_stats.cli_Active == true)
+                         {
+                             snprintf(tmp, 32, "%u,", (sta->dev_stats.cli_LastDataDownlinkRate - sta->dev_stats.cli_LastDataUplinkRate));
+-                            strncat(buff, tmp, 128);
++                            if (strlen(buff) < MAX_BUFFER - 1) {
++                                strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++                            }
+                         }
+                         sta = hash_map_get_next(sta_map, sta);
+                     }
+-                    strncat(buff, "\n", 2);
++                    if (strlen(buff) < MAX_BUFFER - 1) {
++                        strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++                    }
+                     write_to_file(wifi_health_log, buff);
+                     wifi_dbg_print(1, "%s", buff);
+                 }
+@@ -1571,12 +1638,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_BytesSent - sta->dev_stats_last.cli_BytesSent);
+                                         sta->dev_stats_last.cli_BytesSent = sta->dev_stats.cli_BytesSent;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1589,12 +1660,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_BytesReceived - sta->dev_stats_last.cli_BytesReceived);
+                                         sta->dev_stats_last.cli_BytesReceived = sta->dev_stats.cli_BytesReceived;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1608,13 +1683,19 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_PacketsSent - sta->dev_stats_last.cli_PacketsSent);
+                                         sta->dev_stats_last.cli_PacketsSent = sta->dev_stats.cli_PacketsSent;
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1640,12 +1721,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_PacketsReceived - sta->dev_stats_last.cli_PacketsReceived);
+                                         sta->dev_stats_last.cli_PacketsReceived = sta->dev_stats.cli_PacketsReceived;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1659,13 +1744,19 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_ErrorsSent - sta->dev_stats_last.cli_ErrorsSent);
+                                         sta->dev_stats_last.cli_ErrorsSent = sta->dev_stats.cli_ErrorsSent;       
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1692,13 +1783,19 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_RetransCount - sta->dev_stats_last.cli_RetransCount);
+                                         sta->dev_stats_last.cli_RetransCount = sta->dev_stats.cli_RetransCount;
+-					strncat(buff, tmp, 128);
+-                                        strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++                    if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++                        strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++                    }
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1723,12 +1820,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_FailedRetransCount - sta->dev_stats_last.cli_FailedRetransCount);
+                                         sta->dev_stats_last.cli_FailedRetransCount = sta->dev_stats.cli_FailedRetransCount;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1741,12 +1842,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_RetryCount - sta->dev_stats_last.cli_RetryCount);
+                                         sta->dev_stats_last.cli_RetryCount = sta->dev_stats.cli_RetryCount;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1758,12 +1863,16 @@ int upload_client_telemetry_data(void *arg)
+ 				if (sta->dev_stats.cli_Active == true) {
+ 					snprintf(tmp, 32, "%lu,", sta->dev_stats.cli_MultipleRetryCount - sta->dev_stats_last.cli_MultipleRetryCount);
+                                         sta->dev_stats_last.cli_MultipleRetryCount = sta->dev_stats.cli_MultipleRetryCount;
+-					strncat(buff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
+ 				}
+             
+ 				sta = hash_map_get_next(sta_map, sta);
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+        		wifi_dbg_print(1, "%s", buff);
+ 		}
+@@ -1791,8 +1900,12 @@ int upload_client_telemetry_data(void *arg)
+ 
+ 			if (sta->dev_stats.cli_Active == true) {
+ 				snprintf(tmp, 128, "%s,%d,%d;", to_sta_key(sta->sta_mac, sta_key), (sta->good_rssi_time)/60, (sta->bad_rssi_time)/60);
+-				strncat(buff, tmp, 128);
+-                                strncat(telemetryBuff, tmp, 128);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++				}
++                if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++                    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++                }
+ 			}
+ 
+ 			sta->good_rssi_time = 0;
+@@ -1801,7 +1914,9 @@ int upload_client_telemetry_data(void *arg)
+ 			sta = hash_map_get_next(sta_map, sta);
+             
+        		}
+-       		strncat(buff, "\n", 2);
++       		if (strlen(buff) < MAX_BUFFER - 1) {
++       		    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++       		}
+        		write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1835,15 +1950,21 @@ int upload_client_telemetry_data(void *arg)
+ 				while (sta != NULL) {
+ 				
+ 					snprintf(tmp, 128, "%s,%d;", to_sta_key(sta->sta_mac, sta_key), sta->rapid_reconnects);
+-					strncat(buff, tmp, 128);
+-					strncat(telemetryBuff, tmp, 128);
++					if (strlen(buff) < MAX_BUFFER - 1) {
++					    strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++					}
++					if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++					    strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++					}
+ 				
+ 					sta->rapid_reconnects = 0;
+ 				
+ 					sta = hash_map_get_next(sta_map, sta);
+ 				
+ 				}
+-				strncat(buff, "\n", 2);
++				if (strlen(buff) < MAX_BUFFER - 1) {
++				    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++				}
+ 				write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+             if (isVapPrivate(i))
+@@ -1884,13 +2005,19 @@ int upload_client_telemetry_data(void *arg)
+                     if (sta->dev_stats.cli_Active == true) {
+                         snprintf(tmp, 32, "%d/%d,", sta->cli_CapableNumSpatialStreams,
+                                         sta->dev_stats.cli_activeNumSpatialStreams);
+-                        strncat(buff, tmp, 128);
+-                        strncat(telemetryBuff, tmp, 128);
++                        if (strlen(buff) < MAX_BUFFER - 1) {
++                            strncat(buff, tmp, MAX_BUFFER - strlen(buff) - 1);
++                        }
++                        if (strlen(telemetryBuff) < TELEMETRY_MAX_BUFFER - 1) {
++                            strncat(telemetryBuff, tmp, TELEMETRY_MAX_BUFFER - strlen(telemetryBuff) - 1);
++                        }
+                     }
+ 
+                     sta = hash_map_get_next(sta_map, sta);
+                 }
+-                strncat(buff, "\n", 2);
++                if (strlen(buff) < MAX_BUFFER - 1) {
++                    strncat(buff, "\n", MAX_BUFFER - strlen(buff) - 1);
++                }
+                 write_to_file(wifi_health_log, buff);
+ #ifdef WIFI_HAL_VERSION_3
+                 if (isVapPrivate(i)) {
+-- 
+2.34.1
+
