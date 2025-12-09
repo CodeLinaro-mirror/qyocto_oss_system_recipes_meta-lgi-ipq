@@ -20,7 +20,7 @@ CFLAGS_append_aarch64 = " -D_64BIT_ARCH_SUPPORT_"
 
 LDFLAGS_append = " -L${STAGING_LIBDIR} -lnl-genl-3 -lnl-3"
 
-CFLAGS:append += "${@bb.utils.contains('DISTRO_FEATURES','lgi_qca','-DLGI_RDKB','',d)}"
+CFLAGS:append += "${@bb.utils.contains('DISTRO_FEATURES','ofw_qca','-DOFW_RDKB','',d)}"
 
 do_configure_prepend(){
     rm ${S}/platform_hal.c

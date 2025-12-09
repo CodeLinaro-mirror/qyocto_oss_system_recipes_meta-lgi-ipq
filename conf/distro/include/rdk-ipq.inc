@@ -26,7 +26,7 @@ DISTRO_FEATURES_append = " webconfig_bin "
 DISTRO_FEATURES_append_broadband = " RbusBuildFlagEnable"
 DISTRO_FEATURES_append_broadband = " WanManagerUnificationEnable "
 
-DISTRO_FEATURES_append = " lgi_qca "
+DISTRO_FEATURES_append = " ofw_qca "
 DISTRO_FEATURES_append = " wan-traffic-count "
 
 #BB MASKS
